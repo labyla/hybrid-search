@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from memsearch.chunker import compute_chunk_id
+from hybridsearch.chunker import compute_chunk_id
 
 
 class TestChunkIdFormat:

@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "architecture": "arm64",
+    "macos": "15.6.1",
+    "python": "3.13.13",
+    "cpu": "Apple M4",
+    "dependencies": {
+      "hybridsearch": "0.1.0",
+      "milvus-lite": "2.5.1",
+      "pymilvus": "2.6.8",
+      "onnxruntime": "1.24.3",
+      "tokenizers": "0.22.2"
+    },
+    "external_ip_blocked": true
+  },
+  "model": {
+    "id": "gpahal/bge-m3-onnx-int8",
+    "revision": "2b34e84df040034d4b9eabb62383a87c18955822",
+    "dimension": 1024,
+    "files": {
+      "model_quantized.onnx": {
+        "sha256": "16de7ea1146ca427e14938ec3e9abfdcaff0e6ac76434cd693ac35d761250bcb",
+        "bytes": 569958496
+      },
+      "tokenizer.json": {
+        "sha256": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4",
+        "bytes": 17082799
+      }
+    }
+  },
+  "corpus": {
+    "en/builds.md": "8851738d4ef9a22067d056be82cd1bad9a965a27becc5a154d7f3cb195418494",
+    "en/containers.md": "ec0518c48ec23eadfd1116768d2f44b22c28cf732771ddafdb218a36c8748eba",
+    "en/database.md": "e7c83ec6cd3b6ee95931f6fd4469096251b3adf969c4cb872674b592fdb7c440",
+    "en/networking.md": "916a4553c0f317439fbbd04760d98461d5bd01d362d15025d8fd7de3df99a86d",
+    "en/python.md": "0a7f96e9cf3574f78ff7839709d3fd1dcefc0814a7f5738e7e5d4c2df3ede987",
+    "en/queues.md": "339d5b5d2cc6e90ee431400933ab4f7351b54456d7076a3e93a34ddb3b487317",
+    "queries.json": "4e6bce3c07192cdae5f2d1a99ca37d07af426e08cfd156f46728dcd12098c24b",
+    "ru/backup.md": "f77330bc1d6d676ad3c82be1e41a87331e3afe28a4bd69634b290e92d49eed75",
+    "ru/containers.md": "7e86b626f1273dab3b05bd52cfd662e176814484837fd306845e5dba23821804",
+    "ru/database.md": "4f55a5103b23083fc5f1b8123bea803c7cd0eea258df61ef8bd2273e508153e3",
+    "ru/deployment.md": "aad479fd5b304c4e7a4b076208a4d8d9c91107146618d30497fbc5d3f360feb3",
+    "ru/networking.md": "1f48d0699c544db87ca17d8460e457fc78384bb4aa35070dc41514fbcf9af112",
+    "ru/python.md": "b4fbfe50102a60e9314edeed287a5f11db71d10c63f2c35450ff131c748407a5"
+  },
+  "chunks": 24,
+  "metrics": {
+    "en/all/bm25": {
+      "queries": 12,
+      "hit_at_1": 0.916667,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.916667,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.944444,
+      "ndcg_at_10": 0.958333
+    },
+    "en/all/dense": {
+      "queries": 12,
+      "hit_at_1": 0.916667,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.916667,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.944444,
+      "ndcg_at_10": 0.958333
+    },
+    "en/all/hybrid": {
+      "queries": 12,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "en/lexical/bm25": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "en/lexical/dense": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "en/lexical/hybrid": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "en/semantic/bm25": {
+      "queries": 6,
+      "hit_at_1": 0.833333,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.833333,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.888889,
+      "ndcg_at_10": 0.916667
+    },
+    "en/semantic/dense": {
+      "queries": 6,
+      "hit_at_1": 0.833333,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.833333,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.888889,
+      "ndcg_at_10": 0.916667
+    },
+    "en/semantic/hybrid": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/all/bm25": {
+      "queries": 12,
+      "hit_at_1": 0.666667,
+      "hit_at_5": 0.833333,
+      "hit_at_10": 0.833333,
+      "recall_at_1": 0.666667,
+      "recall_at_5": 0.833333,
+      "recall_at_10": 0.833333,
+      "mrr_at_10": 0.715278,
+      "ndcg_at_10": 0.744223
+    },
+    "ru/all/dense": {
+      "queries": 12,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/all/hybrid": {
+      "queries": 12,
+      "hit_at_1": 0.833333,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.833333,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.888889,
+      "ndcg_at_10": 0.916667
+    },
+    "ru/lexical/bm25": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/lexical/dense": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/lexical/hybrid": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/semantic/bm25": {
+      "queries": 6,
+      "hit_at_1": 0.333333,
+      "hit_at_5": 0.666667,
+      "hit_at_10": 0.666667,
+      "recall_at_1": 0.333333,
+      "recall_at_5": 0.666667,
+      "recall_at_10": 0.666667,
+      "mrr_at_10": 0.430556,
+      "ndcg_at_10": 0.488446
+    },
+    "ru/semantic/dense": {
+      "queries": 6,
+      "hit_at_1": 1.0,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0
+    },
+    "ru/semantic/hybrid": {
+      "queries": 6,
+      "hit_at_1": 0.666667,
+      "hit_at_5": 1.0,
+      "hit_at_10": 1.0,
+      "recall_at_1": 0.666667,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.777778,
+      "ndcg_at_10": 0.833333
+    }
+  },
+  "performance": {
+    "onnx_session_load": {
+      "samples": 1,
+      "p50_ms": 506.829,
+      "p95_ms": 506.829
+    },
+    "initial_index": {
+      "samples": 1,
+      "p50_ms": 4279.92,
+      "p95_ms": 4279.92
+    },
+    "unchanged_index": {
+      "samples": 1,
+      "p50_ms": 767.257,
+      "p95_ms": 767.257
+    },
+    "query_embedding": {
+      "samples": 24,
+      "p50_ms": 20.837,
+      "p95_ms": 27.64
+    },
+    "milvus_lite_hybrid_search": {
+      "samples": 24,
+      "p50_ms": 5.271,
+      "p95_ms": 5.923
+    },
+    "warm_python_api_hybrid_search": {
+      "samples": 24,
+      "p50_ms": 764.697,
+      "p95_ms": 788.646
+    },
+    "rss": {
+      "python_process_peak_bytes": 1403731968,
+      "milvus_lite_child_peak_bytes": 168050688
+    },
+    "database_bytes": 208896,
+    "cold_cli_help": {
+      "samples": 5,
+      "p50_ms": 68.937,
+      "p95_ms": 94.054
+    },
+    "cold_cli_hybrid_search": {
+      "samples": 3,
+      "p50_ms": 2309.794,
+      "p95_ms": 2398.392
+    }
+  }
+}

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from memsearch.core import MemSearch
+from hybridsearch.core import HybridSearch
 
 
 class FakeEmbedder:
@@ -43,25 +43,13 @@ class RecordingStore:
         return len(records)
 
 
-def make_memsearch() -> tuple[MemSearch, RecordingStore]:
-    ms = MemSearch.__new__(MemSearch)
-    ms._paths = []
-    ms._max_chunk_size = 1500
-    ms._overlap_lines = 2
-    ms._embedder = FakeEmbedder()
-    store = RecordingStore()
-    ms._store = store
-    ms._reranker_model = ""
-    return ms, store
-
-
 @pytest.mark.asyncio
 async def test_index_file_replaces_invalid_utf8_bytes(tmp_path: Path) -> None:
     note = tmp_path / "bad.md"
     note.write_bytes(b"# Bad UTF-8\n\nThis line has an invalid byte: \xff.\n")
-    ms, store = make_memsearch()
+    ms, store = HybridSearch(tmp_path), RecordingStore()
 
-    indexed = await ms.index_file(note)
+    indexed = await ms._index_file(store, FakeEmbedder(), note)
 
     assert indexed == 1
     assert store.records[0]["content"] == "# Bad UTF-8\n\nThis line has an invalid byte: \ufffd."

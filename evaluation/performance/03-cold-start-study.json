@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "context": {
+    "host": "Apple M4 ARM64, macOS 15.6.1",
+    "backend": "Milvus Lite 2.5.1, PyMilvus 2.6.8",
+    "embedding": "BGE-M3 INT8, ONNX Runtime 1.24.3",
+    "corpus": "evaluation/fixtures/technical",
+    "query_id": "en-statement-timeout",
+    "external_ip_blocked": true,
+    "fresh_process_with_normal_os_file_cache": true,
+    "production_changes": false
+  },
+  "probe": {
+    "unix_socket_connectable": {
+      "samples": 7,
+      "p50_ms": 62.78,
+      "p95_ms": 65.365
+    },
+    "first_successful_collection_rpc": {
+      "samples": 7,
+      "p50_ms": 64.912,
+      "p95_ms": 67.758
+    },
+    "existing_server_start_return": {
+      "samples": 7,
+      "p50_ms": 523.121,
+      "p95_ms": 525.923
+    }
+  },
+  "strategies": {
+    "serial": {
+      "model_preparation": {
+        "samples": 7,
+        "p50_ms": 1062.172,
+        "p95_ms": 1212.656
+      },
+      "database_open": {
+        "samples": 7,
+        "p50_ms": 700.206,
+        "p95_ms": 707.935
+      },
+      "embedding": {
+        "samples": 7,
+        "p50_ms": 17.517,
+        "p95_ms": 27.12
+      },
+      "hybrid_rpc": {
+        "samples": 7,
+        "p50_ms": 5.441,
+        "p95_ms": 9.699
+      },
+      "database_close": {
+        "samples": 7,
+        "p50_ms": 193.778,
+        "p95_ms": 197.239
+      },
+      "search_and_cleanup": {
+        "samples": 7,
+        "p50_ms": 1983.927,
+        "p95_ms": 2130.558
+      },
+      "fresh_process": {
+        "samples": 7,
+        "p50_ms": 2308.948,
+        "p95_ms": 2506.95
+      },
+      "max_python_rss_bytes": 1544896512
+    },
+    "parallel": {
+      "model_preparation": {
+        "samples": 7,
+        "p50_ms": 1160.059,
+        "p95_ms": 1187.393
+      },
+      "database_open": {
+        "samples": 7,
+        "p50_ms": 1177.672,
+        "p95_ms": 1219.433
+      },
+      "embedding": {
+        "samples": 7,
+        "p50_ms": 13.573,
+        "p95_ms": 22.236
+      },
+      "hybrid_rpc": {
+        "samples": 7,
+        "p50_ms": 4.652,
+        "p95_ms": 4.939
+      },
+      "database_close": {
+        "samples": 7,
+        "p50_ms": 175.799,
+        "p95_ms": 193.458
+      },
+      "search_and_cleanup": {
+        "samples": 7,
+        "p50_ms": 1381.164,
+        "p95_ms": 1403.531
+      },
+      "fresh_process": {
+        "samples": 7,
+        "p50_ms": 1691.556,
+        "p95_ms": 1740.666
+      },
+      "max_python_rss_bytes": 1593524224
+    }
+  },
+  "exact_hit_parity": true
+}

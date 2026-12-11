@@ -16,8 +16,8 @@ body:
       label: Steps to reproduce
       description: Minimal steps to reproduce the issue.
       placeholder: |
-        1. Run `memsearch index ./docs`
-        2. Run `memsearch search "query"`
+        1. Run `hybridsearch index ./docs`
+        2. Run `hybridsearch search "query"`
         3. See error...
     validations:
       required: true
@@ -32,9 +32,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: memsearch version
-      description: Output of `memsearch --version` or `pip show memsearch`.
-      placeholder: "0.1.15"
+      label: hybridsearch version
+      description: Output of `hybridsearch --version` or `pip show hybridsearch`.
+      placeholder: "0.1.2"
     validations:
       required: true
 
@@ -43,9 +43,7 @@ body:
     attributes:
       label: Operating system
       options:
-        - macOS
-        - Linux
-        - Windows
+        - macOS 15 ARM64
         - Other
     validations:
       required: true
@@ -55,6 +53,11 @@ body:
     attributes:
       label: Python version
       description: Output of `python --version`.
-      placeholder: "3.12.0"
+      placeholder: "3.13.13 (wheel) or bundled CPython (standalone)"
     validations:
       required: true
+  - type: input
+    id: mode
+    attributes:
+      label: Installation and search mode
+      placeholder: "wheel or standalone, hybrid or dense or bm25"

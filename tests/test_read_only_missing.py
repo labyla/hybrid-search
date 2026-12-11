@@ -6,16 +6,15 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from memsearch import cli as cli_module
-from memsearch import core as core_module
-from memsearch.cli import cli
-from memsearch.config import MemSearchConfig
-from memsearch.store import MilvusStore
+from hybridsearch import core as core_module
+from hybridsearch.cli import cli
+from hybridsearch.embeddings import DEFAULT_MODEL
+from hybridsearch.store import MilvusStore
 
 
 class FakeEmbeddingProvider:
     dimension = 4
-    model_name = "fake-model"
+    model_name = DEFAULT_MODEL
     batch_size = 8
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
@@ -24,25 +23,12 @@ class FakeEmbeddingProvider:
 
 @pytest.fixture(autouse=True)
 def fake_embedding_provider(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(core_module, "get_provider", lambda *_args, **_kwargs: FakeEmbeddingProvider())
-
-
-def _config(uri: Path, collection: str = "missing") -> MemSearchConfig:
-    cfg = MemSearchConfig()
-    cfg.embedding.provider = "fake"
-    cfg.milvus.uri = str(uri)
-    cfg.milvus.collection = collection
-    return cfg
+    monkeypatch.setattr(core_module.HybridSearch, "_model", lambda _self: (FakeEmbeddingProvider(), "model-digest"))
 
 
 def _collections(uri: Path) -> list[str]:
-    from pymilvus import MilvusClient
-
-    client = MilvusClient(uri=str(uri))
-    try:
-        return client.list_collections()
-    finally:
-        client.close()
+    with MilvusStore(uri=str(uri), dimension=None) as store:
+        return store._client.list_collections()
 
 
 def _storage_digest(uri: Path) -> str:
@@ -57,7 +43,7 @@ def _storage_digest(uri: Path) -> str:
 @pytest.mark.asyncio
 async def test_python_search_missing_lite_path_does_not_create_storage(tmp_path: Path) -> None:
     uri = tmp_path / "nested" / "missing.db"
-    ms = core_module.MemSearch(milvus_uri=str(uri), collection="missing")
+    ms = core_module.HybridSearch(index_path=uri)
     try:
         with pytest.raises(RuntimeError, match="does not exist"):
             await ms.search("query")
@@ -75,7 +61,7 @@ async def test_python_search_missing_collection_preserves_existing_database(tmp_
     before = _collections(uri)
     before_digest = _storage_digest(uri)
 
-    ms = core_module.MemSearch(milvus_uri=str(uri), collection="missing")
+    ms = core_module.HybridSearch(tmp_path, index_path=tmp_path)
     try:
         with pytest.raises(RuntimeError, match="does not exist"):
             await ms.search("query")
@@ -135,23 +121,12 @@ async def test_python_index_and_index_file_lazily_create_collection(tmp_path: Pa
     note = docs / "note.md"
     note.write_text("# Note\n\nIndex me.\n", encoding="utf-8")
 
-    index_uri = tmp_path / "index" / "mem.db"
-    ms = core_module.MemSearch(paths=[docs], milvus_uri=str(index_uri), collection="from_index")
-    try:
-        assert not index_uri.parent.exists()
-        assert await ms.index() == 1
-    finally:
-        ms.close()
-    assert _collections(index_uri) == ["from_index"]
-
-    file_uri = tmp_path / "index-file" / "mem.db"
-    ms = core_module.MemSearch(milvus_uri=str(file_uri), collection="from_index_file")
-    try:
-        assert not file_uri.parent.exists()
-        assert await ms.index_file(note) == 1
-    finally:
-        ms.close()
-    assert _collections(file_uri) == ["from_index_file"]
+    for label, paths in (("directory", None), ("file", [note])):
+        index_path = tmp_path / label
+        with core_module.HybridSearch(tmp_path, roots=[docs], index_path=index_path) as engine:
+            assert not index_path.exists()
+            assert (await engine.index(paths)).indexed_chunks == 1
+        assert _collections(next(index_path.glob("index-*.db"))) == [MilvusStore.DEFAULT_COLLECTION]
 
 
 def test_direct_store_upsert_lazily_creates_collection(tmp_path: Path) -> None:
@@ -233,7 +208,7 @@ def test_missing_read_calls_no_milvus_create_or_load_api(monkeypatch: pytest.Mon
     assert not uri.parent.exists()
 
 
-def test_describe_collection_failure_is_not_swallowed(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_describe_collection_failure_is_not_swallowed(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     failure = RuntimeError("describe failed")
 
     class Client:
@@ -250,14 +225,16 @@ def test_describe_collection_failure_is_not_swallowed(monkeypatch: pytest.Monkey
             pass
 
     monkeypatch.setattr("pymilvus.MilvusClient", Client)
+    db = tmp_path / "fake.db"
+    db.touch()
 
     with pytest.raises(RuntimeError, match="describe failed") as exc_info:
-        MilvusStore(uri="http://milvus.invalid", collection="present", dimension=4)
+        MilvusStore(uri=str(db), collection="present", dimension=4)
 
     assert exc_info.value is failure
 
 
-def test_has_collection_failure_is_not_reclassified(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_has_collection_failure_is_not_reclassified(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     failure = RuntimeError("authorization failed")
 
     class Client:
@@ -268,66 +245,29 @@ def test_has_collection_failure_is_not_reclassified(monkeypatch: pytest.MonkeyPa
             raise failure
 
     monkeypatch.setattr("pymilvus.MilvusClient", Client)
+    db = tmp_path / "fake.db"
+    db.touch()
 
     with pytest.raises(RuntimeError, match="authorization failed") as exc_info:
-        MilvusStore(uri="http://milvus.invalid", collection="unknown", dimension=4)
+        MilvusStore(uri=str(db), collection="unknown", dimension=4)
 
     assert exc_info.value is failure
 
 
-@pytest.mark.parametrize(
-    ("args", "json_search"),
-    [
-        (["search", "query", "--json-output"], True),
-        (["stats"], False),
-        (["expand", "unknown"], False),
-        (["compact"], False),
-    ],
-)
-def test_cli_missing_reads_are_actionable_and_non_mutating(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    args: list[str],
-    json_search: bool,
-) -> None:
-    uri = tmp_path / "nested" / "missing.db"
-    output_dir = tmp_path / "compact-output"
-    cfg = _config(uri)
-    monkeypatch.setattr(cli_module, "resolve_config", lambda *_args, **_kwargs: cfg)
-    if args[0] == "compact":
-        args = [*args, "--output-dir", str(output_dir)]
-
-    result = CliRunner().invoke(cli, args)
-
-    assert result.exit_code == 1
-    assert "does not exist" in result.stderr
-    assert "memsearch index" in result.stderr
-    if json_search:
-        assert "[]" not in result.output
-    assert not uri.parent.exists()
-    assert not output_dir.exists()
+def test_cli_missing_reads_are_actionable_and_non_mutating(tmp_path: Path) -> None:
+    index = tmp_path / "missing"
+    result = CliRunner().invoke(cli, ["--index-path", str(index), "search", "query", "--json"])
+    assert result.exit_code == 4
+    assert "hybridsearch index" in result.stderr
+    assert result.stdout == ""
+    assert not index.exists()
 
 
-@pytest.mark.parametrize("command", ["index", "watch"])
-def test_cli_write_commands_lazily_create_collection(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-    command: str,
-) -> None:
+def test_cli_index_lazily_creates_collection(tmp_path: Path) -> None:
     docs = tmp_path / "docs"
     docs.mkdir()
     (docs / "note.md").write_text("# Note\n\nCLI write.\n", encoding="utf-8")
-    uri = tmp_path / command / "mem.db"
-    cfg = _config(uri, collection=f"from_{command}")
-    monkeypatch.setattr(cli_module, "resolve_config", lambda *_args, **_kwargs: cfg)
-    if command == "watch":
-
-        def stop_after_initial_index(self, **_kwargs):
-            raise KeyboardInterrupt
-
-        monkeypatch.setattr(core_module.MemSearch, "watch", stop_after_initial_index)
-
-    result = CliRunner().invoke(cli, [command, str(docs)])
-
+    index = tmp_path / "index"
+    result = CliRunner().invoke(cli, ["--project", str(tmp_path), "--index-path", str(index), "index", str(docs)])
     assert result.exit_code == 0
-    assert _collections(uri) == [f"from_{command}"]
+    assert _collections(next(index.glob("index-*.db"))) == [MilvusStore.DEFAULT_COLLECTION]

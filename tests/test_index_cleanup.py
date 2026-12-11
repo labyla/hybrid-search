@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import asyncio
-import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from memsearch.core import MemSearch
+from hybridsearch.core import HybridSearch
 
 
 class FakeEmbedder:
@@ -65,23 +64,8 @@ class InMemoryStore:
         self._records_by_source.pop(source, None)
 
 
-def make_memsearch(
-    paths: list[str | Path],
-    *,
-    ignore_files: list[str] | None = None,
-    exclude: list[str] | None = None,
-) -> tuple[MemSearch, InMemoryStore]:
-    ms = MemSearch.__new__(MemSearch)
-    ms._paths = [str(path) for path in paths]
-    ms._max_chunk_size = 1500
-    ms._overlap_lines = 2
-    ms._ignore_files = list(ignore_files or [])
-    ms._exclude = list(exclude or [])
-    ms._embedder = FakeEmbedder()
-    store = InMemoryStore()
-    ms._store = store
-    ms._reranker_model = ""
-    return ms, store
+async def run_index(ms, store, paths):
+    return await ms._index_paths(store, FakeEmbedder(), tuple(paths))
 
 
 def write_note(path: Path, text: str) -> Path:
@@ -95,11 +79,10 @@ async def test_file_index_does_not_prune_other_indexed_sources(tmp_path: Path) -
     a = write_note(tmp_path / "a.md", "# A\n\nalpha\n")
     b = write_note(tmp_path / "b.md", "# B\n\nbravo\n")
 
-    ms, store = make_memsearch([a, b])
-    await ms.index()
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
+    await run_index(ms, store, [a, b])
 
-    ms._paths = [str(a)]
-    await ms.index()
+    await run_index(ms, store, [a])
 
     assert str(a) in store.indexed_sources()
     assert str(b) in store.indexed_sources()
@@ -112,11 +95,11 @@ async def test_directory_index_prunes_deleted_sources_inside_that_directory(tmp_
     keep = write_note(docs / "keep.md", "# Keep\n\nalpha\n")
     stale = write_note(docs / "stale.md", "# Stale\n\nbravo\n")
 
-    ms, store = make_memsearch([docs])
-    await ms.index()
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
+    await run_index(ms, store, [docs])
 
     stale.unlink()
-    await ms.index()
+    await run_index(ms, store, [docs])
 
     assert str(keep) in store.indexed_sources()
     assert str(stale) not in store.indexed_sources()
@@ -130,11 +113,10 @@ async def test_directory_index_does_not_prune_sources_outside_that_directory(tmp
     doc = write_note(docs / "a.md", "# A\n\nalpha\n")
     other_doc = write_note(other / "b.md", "# B\n\nbravo\n")
 
-    ms, store = make_memsearch([docs, other_doc])
-    await ms.index()
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
+    await run_index(ms, store, [docs, other_doc])
 
-    ms._paths = [str(docs)]
-    await ms.index()
+    await run_index(ms, store, [docs])
 
     assert str(doc) in store.indexed_sources()
     assert str(other_doc) in store.indexed_sources()
@@ -148,11 +130,10 @@ async def test_directory_cleanup_uses_path_boundaries_not_string_prefixes(tmp_pa
     doc = write_note(docs / "a.md", "# A\n\nalpha\n")
     similar_prefix_doc = write_note(docs2 / "b.md", "# B\n\nbravo\n")
 
-    ms, store = make_memsearch([docs, docs2])
-    await ms.index()
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
+    await run_index(ms, store, [docs, docs2])
 
-    ms._paths = [str(docs)]
-    await ms.index()
+    await run_index(ms, store, [docs])
 
     assert str(doc) in store.indexed_sources()
     assert str(similar_prefix_doc) in store.indexed_sources()
@@ -165,115 +146,16 @@ async def test_enabling_ignore_rules_removes_previously_indexed_sources(tmp_path
     keep = write_note(docs / "keep.md", "# Keep\n\nalpha\n")
     ignored = write_note(docs / "ignored.md", "# Ignored\n\nbravo\n")
 
-    ms, store = make_memsearch([docs])
-    await ms.index()
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
+    await run_index(ms, store, [docs])
 
     write_note(docs / ".gitignore", "ignored.md\n")
-    ms._ignore_files = [".gitignore"]
-    await ms.index()
+    ms.settings = replace(ms.settings, ignore_files=(".gitignore",))
+    await run_index(ms, store, [docs])
 
     assert str(keep) in store.indexed_sources()
     assert str(ignored) not in store.indexed_sources()
     assert store.deleted_sources == [str(ignored)]
-
-
-@pytest.mark.asyncio
-async def test_initial_index_and_live_watch_share_ignore_policy(tmp_path: Path) -> None:
-    docs = tmp_path / "docs"
-    write_note(docs / ".gitignore", "ignored*.md\n")
-    existing_included = write_note(docs / "included.md", "# Included\n\nalpha\n")
-    existing_ignored = write_note(docs / "ignored-old.md", "# Ignored\n\nbravo\n")
-
-    ms, store = make_memsearch([docs], ignore_files=[".gitignore"])
-    await ms.index()
-
-    assert str(existing_included) in store.indexed_sources()
-    assert str(existing_ignored) not in store.indexed_sources()
-
-    watcher = ms.watch(debounce_ms=50)
-    try:
-        live_included = write_note(docs / "live.md", "# Live\n\ncharlie\n")
-        live_ignored = write_note(docs / "ignored-live.md", "# Ignored Live\n\ndelta\n")
-        await asyncio.sleep(0.5)
-    finally:
-        watcher.stop()
-
-    assert str(live_included) in store.indexed_sources()
-    assert str(live_ignored) not in store.indexed_sources()
-
-
-@pytest.mark.asyncio
-async def test_watch_indexes_every_file_changed_in_the_same_window(tmp_path: Path) -> None:
-    docs = tmp_path / "docs"
-    docs.mkdir()
-    ms, store = make_memsearch([docs])
-    original_index_file = ms.index_file
-
-    async def slow_index_file(path: Path) -> int:
-        await asyncio.sleep(0.3)
-        return await original_index_file(path)
-
-    ms.index_file = slow_index_file
-    errors: list[BaseException] = []
-
-    watcher = ms.watch(debounce_ms=50, on_error=lambda event_type, exc, path: errors.append(exc))
-    try:
-        notes = [write_note(docs / f"{name}.md", f"# {name}\n\ntext {name}\n") for name in "abc"]
-        deadline = asyncio.get_running_loop().time() + 5
-        while store.indexed_sources() != {str(note) for note in notes} and not errors:
-            if asyncio.get_running_loop().time() >= deadline:
-                break
-            await asyncio.sleep(0.02)
-    finally:
-        watcher.stop()
-
-    assert errors == []
-    assert store.indexed_sources() == {str(note) for note in notes}
-
-
-@pytest.mark.asyncio
-async def test_watch_delete_waits_for_in_flight_index(tmp_path: Path) -> None:
-    ms, store = make_memsearch([tmp_path])
-    embedding_started = threading.Event()
-    release_embedding = threading.Event()
-    delete_started = threading.Event()
-    deleted = threading.Event()
-    indexed = threading.Event()
-    errors: list[BaseException] = []
-
-    async def slow_embed(texts: list[str]) -> list[list[float]]:
-        embedding_started.set()
-        assert await asyncio.to_thread(release_embedding.wait, 5)
-        return [[0.0] * 4 for _ in texts]
-
-    ms._embedder.embed = slow_embed
-
-    def on_event(event_type: str, summary: str, path: Path) -> None:
-        (deleted if event_type == "deleted" else indexed).set()
-
-    watcher = ms.watch(debounce_ms=30, on_event=on_event, on_error=lambda kind, exc, path: errors.append(exc))
-    original_callback = watcher._handler._callback
-
-    def callback(event_type: str, path: Path) -> None:
-        if event_type == "deleted":
-            delete_started.set()
-        original_callback(event_type, path)
-
-    watcher._handler._callback = callback
-    try:
-        note = write_note(tmp_path / "note.md", "# Note\n\nRemoved during embedding.\n")
-        assert await asyncio.to_thread(embedding_started.wait, 5)
-        note.unlink()
-        assert await asyncio.to_thread(delete_started.wait, 5)
-        release_embedding.set()
-        assert await asyncio.to_thread(indexed.wait, 5)
-        assert await asyncio.to_thread(deleted.wait, 5)
-    finally:
-        release_embedding.set()
-        watcher.stop()
-
-    assert errors == []
-    assert store.indexed_sources() == set()
 
 
 @pytest.mark.asyncio
@@ -282,19 +164,19 @@ async def test_index_with_report_captures_file_failures(tmp_path: Path) -> None:
     good = write_note(docs / "good.md", "# Good\n\nalpha\n")
     bad = write_note(docs / "bad.md", "# Bad\n\nbravo\n")
 
-    ms, store = make_memsearch([docs])
+    ms, store = HybridSearch(tmp_path), InMemoryStore()
     original_index_file = ms._index_file
 
-    async def fail_bad_file(f, *, force=False):
-        if f.path == bad:
+    async def fail_bad_file(store, embedder, path, *, force=False):
+        if path == bad:
             raise RuntimeError("embedding provider failed")
-        return await original_index_file(f, force=force)
+        return await original_index_file(store, embedder, path, force=force)
 
     ms._index_file = fail_bad_file
 
-    report = await ms.index_with_report()
+    report = await run_index(ms, store, [docs])
 
-    assert report.status == "degraded"
+    assert report.status == "partial"
     assert report.total_files == 2
     assert report.indexed_files == 1
     assert len(report.failed_files) == 1

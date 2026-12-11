@@ -6,11 +6,10 @@ __pycache__/
 # Build
 dist/
 build/
-site/
+.release/
 
 # Virtual environments
 .venv/
-plugins/dsh/node_modules/
 
 # Testing & linting
 .pytest_cache/
@@ -20,13 +19,9 @@ htmlcov/
 
 # Milvus
 *.db
-*.milvus
 
 # Runtime
-.memsearch/
-CONTEXT.md
-CLAUDE.local.md
-AGENTS.local.md
+.hybridsearch/
 
 # IDE
 .idea/

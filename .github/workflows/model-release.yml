@@ -1,0 +1,61 @@
+name: Model release
+
+on:
+  push:
+    tags: ['model-bge-m3-int8-*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Model tag including the full pinned revision
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.11.6'
+      - env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: packaging/pipeline.sh model dist/model-release "$RELEASE_TAG"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: verified-model-release
+          path: dist/model-release/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && vars.HYBRIDSEARCH_PUBLISH_MODEL == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: verified-model-release
+          path: release
+      - working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --strict -c SHA256SUMS
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "BGE-M3 INT8 ${RELEASE_TAG#model-bge-m3-int8-}" \
+            --notes "Independent HybridSearch model archive. The included manifest records provenance and checksums." ./*
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false

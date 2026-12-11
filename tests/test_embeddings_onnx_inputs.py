@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from memsearch.embeddings.onnx import OnnxEmbedding
+from hybridsearch.embeddings.onnx import OnnxEmbedding
 
 
 class _StubEncoding:
@@ -40,7 +40,7 @@ def _make(needs_token_type_ids: bool) -> tuple[OnnxEmbedding, _StubSession]:
     e._tokenizer = _StubTokenizer()
     e._session = session
     e._output_names = ["dense_vecs"]
-    e._has_dense_vecs = True
+    e._dense_output = "dense_vecs"
     e._needs_token_type_ids = needs_token_type_ids
     return e, session
 
@@ -60,6 +60,14 @@ def test_token_type_ids_omitted_when_model_does_not_declare_it() -> None:
     e._encode(["hello"])
     assert session.last_feed is not None
     assert set(session.last_feed) == {"input_ids", "attention_mask"}
+
+
+def test_pre_pooled_sentence_embedding_is_normalized(monkeypatch) -> None:
+    embedder, session = _make(needs_token_type_ids=False)
+    embedder._output_names = ["token_embeddings", "sentence_embedding"]
+    embedder._dense_output = "sentence_embedding"
+    monkeypatch.setattr(session, "run", lambda *_args: [np.ones((1, 3, 2)), np.array([[3.0, 4.0]])])
+    assert embedder._encode(["hello"])[0] == pytest.approx([0.6, 0.8])
 
 
 @pytest.mark.parametrize("default_dtype", [None, np.int32, np.int64])

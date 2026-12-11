@@ -1,6 +1,6 @@
-"""Integration tests for the MemSearch core class.
+"""Integration tests for the HybridSearch core class.
 
-Requires OPENAI_API_KEY to be set.
+Requires HYBRIDSEARCH_TEST_MODEL_DIR to be set.
 """
 
 import os
@@ -9,17 +9,19 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("OPENAI_API_KEY"),
-    reason="OPENAI_API_KEY not set",
+    not os.environ.get("HYBRIDSEARCH_TEST_MODEL_DIR"),
+    reason="HYBRIDSEARCH_TEST_MODEL_DIR not set",
 )
 
 
 @pytest.fixture
 def mem(tmp_path: Path):
-    from memsearch.core import MemSearch
+    from hybridsearch.core import HybridSearch
 
-    m = MemSearch(
-        milvus_uri=str(tmp_path / "test.db"),
+    m = HybridSearch(
+        project_dir=tmp_path,
+        index_path=tmp_path / "index",
+        model_dir=os.environ["HYBRIDSEARCH_TEST_MODEL_DIR"],
     )
     yield m
     m.close()
@@ -47,8 +49,7 @@ def sample_dir(tmp_path: Path) -> Path:
 
 @pytest.mark.asyncio
 async def test_index_and_search(mem, sample_dir: Path):
-    mem._paths = [str(sample_dir)]
-    n = await mem.index()
+    n = (await mem.index([sample_dir])).indexed_chunks
     assert n > 0
 
     results = await mem.search("virtual environment python")
@@ -61,7 +62,7 @@ async def test_index_and_search(mem, sample_dir: Path):
 
 @pytest.mark.asyncio
 async def test_index_single_file(mem, sample_dir: Path):
-    n = await mem.index_file(sample_dir / "notes.md")
+    n = (await mem.index([sample_dir / "notes.md"])).indexed_chunks
     assert n > 0
 
     results = await mem.search("list comprehension")

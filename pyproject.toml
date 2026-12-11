@@ -1,14 +1,14 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "memsearch"
-version = "0.4.28"
-description = "Semantic memory search for markdown knowledge bases"
+name = "hybridsearch"
+version = "0.1.3"
+description = "Local hybrid search for text files"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.14"
 classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -16,59 +16,31 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
-    "pymilvus>=2.5.0,!=2.6.10; sys_platform != 'win32'",
-    "pymilvus>=2.6.11; sys_platform == 'win32'",
-    "milvus-lite>=2.5.0; sys_platform != 'win32'",
-    "milvus-lite>=3.1.1; sys_platform == 'win32'",
+    "pymilvus==2.6.8",
+    "milvus-lite==2.5.1",
     "click>=8.1",
-    "watchdog>=4.0",
     "pathspec>=0.12",
     "setuptools>=78.1.1,<81",
-    "tomli_w>=1.0",
     "tomli>=2.0; python_version < '3.11'",
-    "openai>=1.0",
     "filelock>=3.16",
-    "psutil>=5.9",
-]
-
-[project.optional-dependencies]
-google = ["google-genai>=1.0"]
-voyage = ["voyageai>=0.3"]
-jina = ["httpx>=0.27"]
-mistral = ["mistralai>=1.0"]
-ollama = [
-    "ollama>=0.4",
-]
-local = [
-    "einops>=0.8.2",
-    "sentence-transformers>=3.0",
-]
-anthropic = ["anthropic>=0.40"]
-onnx = [
+    "numpy>=1.26",
     "onnxruntime>=1.17,<1.24; python_version == '3.10'",
     "onnxruntime>=1.17; python_version >= '3.11'",
     "tokenizers>=0.15",
-    "huggingface-hub>=0.20",
 ]
-all = ["memsearch[google,voyage,jina,mistral,ollama,local,anthropic,onnx]"]
 
 [project.scripts]
-memsearch = "memsearch.cli:cli"
+hybridsearch = "hybridsearch.cli:cli"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/memsearch"]
+packages = ["src/hybridsearch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 
 [dependency-groups]
-dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.9", "pytest-cov>=6.0", "pre-commit>=4.0"]
-docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.1",
-    "mkdocs-terminal>=4.8.0",
-]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "ruff>=0.9", "pytest-cov>=6.0"]
 
 [tool.ruff]
 target-version = "py310"
@@ -95,14 +67,14 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["memsearch"]
+known-first-party = ["hybridsearch"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["T20"]      # allow print in tests
-"examples/*" = ["T20"]   # allow print in examples
+"packaging/*" = ["T201"]  # allow release command output
 
 [tool.coverage.run]
-source = ["memsearch"]
+source = ["hybridsearch"]
 
 [tool.coverage.report]
 show_missing = true

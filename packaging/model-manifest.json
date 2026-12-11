@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "gpahal/bge-m3-onnx-int8",
+  "base_model": "BAAI/bge-m3",
+  "revision": "2b34e84df040034d4b9eabb62383a87c18955822",
+  "dimension": 1024,
+  "license": "MIT",
+  "files": {
+    "model_quantized.onnx": {
+      "bytes": 569958496,
+      "sha256": "16de7ea1146ca427e14938ec3e9abfdcaff0e6ac76434cd693ac35d761250bcb"
+    },
+    "tokenizer.json": {
+      "bytes": 17082799,
+      "sha256": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4"
+    }
+  }
+}

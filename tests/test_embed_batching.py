@@ -11,10 +11,10 @@ from typing import Any
 
 import pytest
 
-from memsearch.chunker import Chunk
-from memsearch.core import MemSearch
-from memsearch.embeddings.utils import batched_embed
-from memsearch.store import MilvusStore
+from hybridsearch.chunker import Chunk
+from hybridsearch.core import HybridSearch
+from hybridsearch.embeddings.utils import batched_embed
+from hybridsearch.store import MilvusStore
 
 # -- batched_embed utility tests --
 
@@ -71,7 +71,7 @@ async def test_batched_embed_invalid_batch_size():
         await batched_embed(["a"], rec, batch_size=0)
 
 
-# -- Integration test: MemSearch._embed_and_store with fake embedder --
+# -- Integration test: HybridSearch._embed_and_store with fake embedder --
 
 
 class FakeEmbedder:
@@ -95,7 +95,7 @@ class FakeEmbedder:
         return self._batch_size
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
-        from memsearch.embeddings.utils import batched_embed
+        from hybridsearch.embeddings.utils import batched_embed
 
         return await batched_embed(texts, self._embed_batch, self._batch_size)
 
@@ -106,16 +106,16 @@ class FakeEmbedder:
 
 @pytest.fixture
 def mem_with_fake(tmp_path: Path):
-    """MemSearch instance wired to a FakeEmbedder with batch_size=4."""
+    """HybridSearch instance wired to a FakeEmbedder with batch_size=4."""
     fake = FakeEmbedder(batch_size=4, dim=4)
-    ms = MemSearch.__new__(MemSearch)
+    ms = HybridSearch.__new__(HybridSearch)
     ms._paths = []
     ms._max_chunk_size = 1500
     ms._overlap_lines = 2
     ms._embedder = fake
     ms._store = MilvusStore(uri=str(tmp_path / "test.db"), dimension=fake.dimension)
     yield ms, fake
-    ms.close()
+    ms._store.close()
 
 
 class RecordingStore:
@@ -133,10 +133,10 @@ class RecordingStore:
 
 @pytest.fixture
 def mem_with_recording_store():
-    """MemSearch instance wired to fake embedding and fake storage."""
+    """HybridSearch instance wired to fake embedding and fake storage."""
     fake = FakeEmbedder(batch_size=4, dim=4)
     store = RecordingStore()
-    ms = MemSearch.__new__(MemSearch)
+    ms = HybridSearch.__new__(HybridSearch)
     ms._paths = []
     ms._max_chunk_size = 1500
     ms._overlap_lines = 2
@@ -163,7 +163,7 @@ def _make_chunks(n: int) -> list[Chunk]:
 async def test_embed_and_store_batching(mem_with_fake):
     ms, fake = mem_with_fake
     chunks = _make_chunks(10)  # 10 chunks, batch size 4
-    n = await ms._embed_and_store(chunks)
+    n = await ms._embed_and_store(ms._store, fake, chunks)
     assert n == 10
     # Should have been split into 3 batches: 4 + 4 + 2
     assert fake.call_sizes == [4, 4, 2]
@@ -173,7 +173,7 @@ async def test_embed_and_store_batching(mem_with_fake):
 async def test_embed_and_store_upserts_by_embedding_batch(mem_with_recording_store):
     ms, fake, store = mem_with_recording_store
     chunks = _make_chunks(10)  # 10 chunks, batch size 4
-    n = await ms._embed_and_store(chunks)
+    n = await ms._embed_and_store(ms._store, fake, chunks)
     assert n == 10
     assert fake.call_sizes == [4, 4, 2]
     assert store.call_sizes == [4, 4, 2]
@@ -184,7 +184,7 @@ async def test_embed_and_store_upserts_by_embedding_batch(mem_with_recording_sto
 async def test_embed_and_store_under_limit(mem_with_fake):
     ms, fake = mem_with_fake
     chunks = _make_chunks(3)
-    n = await ms._embed_and_store(chunks)
+    n = await ms._embed_and_store(ms._store, fake, chunks)
     assert n == 3
     assert fake.call_sizes == [3]
 
@@ -192,7 +192,7 @@ async def test_embed_and_store_under_limit(mem_with_fake):
 @pytest.mark.asyncio
 async def test_embed_and_store_empty(mem_with_fake):
     ms, fake = mem_with_fake
-    n = await ms._embed_and_store([])
+    n = await ms._embed_and_store(ms._store, fake, [])
     assert n == 0
     assert fake.call_sizes == []
 
@@ -210,28 +210,18 @@ async def test_index_continues_after_file_failure(tmp_path: Path):
     (docs / "ccc_good.md").write_text("# Also Good\n\nThis file is fine too.\n")
 
     fake = FakeEmbedder(batch_size=100, dim=4)
-    ms = MemSearch.__new__(MemSearch)
-    ms._paths = [str(docs)]
-    ms._max_chunk_size = 1500
-    ms._overlap_lines = 2
-    ms._ignore_files = []
-    ms._exclude = []
-    ms._embedder = fake
-    ms._store = MilvusStore(uri=str(tmp_path / "test.db"), dimension=fake.dimension)
-
-    # Patch _index_file to fail on the bad file
+    ms = HybridSearch(tmp_path)
     original_index_file = ms._index_file
 
-    async def _patched_index_file(f, *, force=False):
-        if "bbb_bad" in str(f.path):
-            raise RuntimeError("Simulated embedding API failure")
-        return await original_index_file(f, force=force)
+    async def fail_one_file(store, embedder, path, *, force=False):
+        if "bbb_bad" in str(path):
+            raise RuntimeError("Simulated embedding failure")
+        return await original_index_file(store, embedder, path, force=force)
 
-    ms._index_file = _patched_index_file
+    ms._index_file = fail_one_file
+    with MilvusStore(uri=str(tmp_path / "test.db"), dimension=fake.dimension, _create_if_missing=True) as store:
+        report = await ms._index_paths(store, fake, (docs,))
 
-    n = await ms.index()
-    ms.close()
-
-    # Both good files should have been indexed despite the middle file failing
-    assert n > 0
-    assert len(fake.call_sizes) >= 2
+    assert report.indexed_files == 2
+    assert len(report.failed_files) == 1
+    assert len(fake.call_sizes) == 2

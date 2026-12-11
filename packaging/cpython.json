@@ -1,0 +1,6 @@
+{
+  "version": "3.13.13",
+  "build": "20260408",
+  "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260408/cpython-3.13.13%2B20260408-aarch64-apple-darwin-pgo%2Blto-full.tar.zst",
+  "sha256": "ba3350361f875586f301a8f50e7a0be4b68c2cea82e643a8e27a1a32756f7706"
+}

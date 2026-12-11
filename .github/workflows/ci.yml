@@ -1,0 +1,85 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-wheel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.11.6'
+      - run: uv sync --locked --only-group dev --python 3.13.13
+      - run: .venv/bin/ruff check src tests evaluation packaging
+      - run: .venv/bin/ruff format --check src tests evaluation packaging
+      - run: |
+          uv build --wheel --python 3.13.13 --out-dir dist/wheel
+          .venv/bin/python -B packaging/artifacts.py verify-wheel --out dist/wheel/*.whl
+
+  linux-image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.11.6'
+      - uses: docker/setup-docker-action@1a6edb0ba9ac496f6850236981f15d8f9a82254d # v5.0.0
+        with:
+          version: v29.2.1
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+        with:
+          version: v0.39.0
+          driver-opts: image=moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+      - env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          uv python install 3.13.13
+          export HS_BUILD_PYTHON="$(uv python find --managed-python 3.13.13)"
+          export HS_MODEL_SOURCE="$RUNNER_TEMP/hybridsearch-model"
+          "$HS_BUILD_PYTHON" -B packaging/artifacts.py baseline-assets --out "$HS_MODEL_SOURCE"
+          packaging/docker/pipeline.sh "$ARCH" "dist/$ARCH"
+          "$HS_BUILD_PYTHON" -B packaging/docker/benchmark.py "dist/$ARCH" "$HS_MODEL_SOURCE" \
+            --out "dist/$ARCH/benchmark.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ matrix.arch }}
+          path: dist/${{ matrix.arch }}/
+          if-no-files-found: error
+
+  historical-macos-wheel:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.11.6'
+      - run: packaging/pipeline.sh ci dist/macos-wheel
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: verified-wheel
+          path: dist/macos-wheel/*.whl
+          if-no-files-found: error

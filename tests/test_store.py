@@ -8,7 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from memsearch.store import MilvusStore, _local_open_error_message
+from hybridsearch.store import MilvusStore, _local_open_error_message
 
 
 @pytest.fixture
@@ -376,8 +376,7 @@ def test_collection_description_empty_by_default(tmp_path: Path):
     s.close()
 
 
-def test_windows_local_uri_reaches_milvus_client(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """The Windows dependency floor replaces the obsolete runtime platform guard."""
+def test_local_uri_starts_only_a_local_socket(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     connected: dict[str, str] = {}
 
     class FakeMilvusClient:
@@ -396,47 +395,79 @@ def test_windows_local_uri_reaches_milvus_client(monkeypatch: pytest.MonkeyPatch
     class FakePyMilvus:
         MilvusClient = FakeMilvusClient
 
-    db = tmp_path / "windows-local.db"
+    class FakeServer:
+        uds_path = "unix:/tmp/hybridsearch-test.sock"
+
+        def stop(self):
+            connected["stopped"] = "yes"
+
+    def start_database(path):
+        connected["db"] = path
+        return FakeServer()
+
+    db = tmp_path / "local.db"
     db.touch()
     with monkeypatch.context() as patch:
         patch.setitem(sys.modules, "pymilvus", FakePyMilvus())
-        patch.setattr(sys, "platform", "win32")
-        s = MilvusStore(uri=str(db), dimension=None)
+        patch.setattr("hybridsearch.store._start_local_database", start_database)
+        with MilvusStore(uri=str(db), dimension=None):
+            assert connected["db"] == str(db)
+            assert connected["uri"] == FakeServer.uds_path
 
-    assert connected["uri"] == str(db)
-    s.close()
+    assert connected["stopped"] == "yes"
 
 
-def test_unix_socket_uri_is_a_server_not_a_local_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    """A unix: socket URI is a Milvus server, so it reaches the client unchanged and is never a Lite file."""
-    connected: dict[str, str] = {}
+def test_local_databases_can_open_and_close_independently(tmp_path):
+    with MilvusStore(str(tmp_path / "first.db"), dimension=2, _create_if_missing=True) as first:
+        with MilvusStore(str(tmp_path / "second.db"), dimension=2, _create_if_missing=True) as second:
+            assert first.search_bm25("term", top_k=1) == []
+            assert second.search_bm25("term", top_k=1) == []
+        first.upsert(
+            [
+                {
+                    "chunk_hash": "first",
+                    "content": "independent term",
+                    "embedding": [1.0, 0.0],
+                    "source": "first.md",
+                    "heading": "",
+                    "heading_level": 0,
+                    "start_line": 1,
+                    "end_line": 1,
+                }
+            ]
+        )
+        assert [hit["chunk_hash"] for hit in first.search_bm25("term", top_k=1)] == ["first"]
 
-    class FakeMilvusClient:
-        def __init__(self, *, uri: str):
-            connected["uri"] = uri
 
-        def has_collection(self, collection_name: str) -> bool:
-            return True
+def test_index_enumeration_is_complete_beyond_milvus_query_window(tmp_path):
+    with MilvusStore(str(tmp_path / "large.db"), dimension=2) as store:
+        for start in range(0, 17_000, 1000):
+            store.upsert(
+                [
+                    {
+                        "chunk_hash": f"{number:016x}",
+                        "content": "local reference term",
+                        "embedding": [1.0, 0.0],
+                        "source": "one.md",
+                        "heading": "",
+                        "heading_level": 0,
+                        "start_line": number + 1,
+                        "end_line": number + 1,
+                    }
+                    for number in range(start, start + 1000)
+                ]
+            )
+        assert store.count() == 17_000
+        assert store.hashes_by_source("one.md") == {f"{number:016x}" for number in range(17_000)}
+        assert store.indexed_sources() == {"one.md"}
+        store.delete_by_source("one.md")
+        assert store.count() == 0
 
-        def load_collection(self, collection_name: str) -> None:
-            pass
 
-        def close(self) -> None:
-            pass
-
-    class FakePyMilvus:
-        MilvusClient = FakeMilvusClient
-
-    uri = "unix:/run/user/1000/memsearch/milvus.sock"
-    monkeypatch.chdir(tmp_path)
-    with monkeypatch.context() as patch:
-        patch.setitem(sys.modules, "pymilvus", FakePyMilvus())
-        s = MilvusStore(uri=uri, dimension=None)
-
-    assert not s._is_lite
-    assert connected["uri"] == uri
-    assert not (tmp_path / "unix:").exists()
-    s.close()
+@pytest.mark.parametrize("uri", ["unix:/tmp/milvus.sock", "http://localhost:19530"])
+def test_remote_uri_is_rejected(uri: str):
+    with pytest.raises(ValueError, match="local path"):
+        MilvusStore(uri=uri)
 
 
 def test_open_error_reports_file_where_directory_expected(tmp_path: Path):
@@ -457,7 +488,7 @@ def test_open_error_does_not_assert_the_file_is_a_2x_database(tmp_path: Path):
     message = _local_open_error_message(RuntimeError("open failed"), str(unrelated), 3)
     assert "If it is a database from Milvus Lite 2.x" in message
     assert "was created by Milvus Lite 2.x" not in message
-    assert "check the configured URI" in message
+    assert "Verify the configured path" in message
 
 
 def test_open_error_keeps_2x_layout_generic(tmp_path: Path):

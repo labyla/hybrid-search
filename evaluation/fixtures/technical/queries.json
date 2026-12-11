@@ -1,0 +1,18 @@
+[
+  {"id":"en-statement-timeout","language":"en","kind":"lexical","text":"PostgreSQL statement_timeout","relevant":[["en/postgresql.md",3,4]]},
+  {"id":"en-locks","language":"en","kind":"lexical","text":"pg_locks pg_stat_activity","relevant":[["en/postgresql.md",6,7]]},
+  {"id":"en-retries","language":"en","kind":"lexical","text":"Retry-After HTTP 429","relevant":[["en/runtime.md",6,7]]},
+  {"id":"en-cache-expiry","language":"en","kind":"lexical","text":"Redis EXPIRE TTL","relevant":[["en/redis.md",3,4]]},
+  {"id":"en-cache-recovery","language":"en","kind":"semantic","text":"How can a cache retain recently written values after the process is restarted?","relevant":[["en/redis.md",6,7]]},
+  {"id":"en-draining","language":"en","kind":"semantic","text":"How can I take a machine out of service without interrupting users already connected to it?","relevant":[["en/deployment.md",3,4]]},
+  {"id":"en-pool","language":"en","kind":"semantic","text":"All available database handles are busy because an exception leaks one. What should the service change?","relevant":[["en/runtime.md",3,4]]},
+  {"id":"en-rollback","language":"en","kind":"semantic","text":"How do I decide whether to undo a small release when the trial version is slower?","relevant":[["en/deployment.md",6,7]]},
+  {"id":"ru-backup-verification","language":"ru","kind":"lexical","text":"Как использовать pg_verifybackup?","relevant":[["ru/backup.md",6,7]]},
+  {"id":"ru-dead-letter","language":"ru","kind":"lexical","text":"dead_letter_queue причина ошибки","relevant":[["ru/queue.md",6,7]]},
+  {"id":"ru-traceparent","language":"ru","kind":"lexical","text":"traceparent идентификатор трассировки","relevant":[["ru/observability.md",3,4]]},
+  {"id":"ru-replace","language":"ru","kind":"lexical","text":"os.replace временный файл","relevant":[["ru/storage.md",3,4]]},
+  {"id":"ru-restore","language":"ru","kind":"semantic","text":"Как вернуть базу в состояние за секунду до того, как оператор удалил нужные записи?","relevant":[["ru/backup.md",3,4]]},
+  {"id":"ru-duplicate","language":"ru","kind":"semantic","text":"Как избежать второй оплаты, если та же команда поступила ещё раз после аварии?","relevant":[["ru/queue.md",3,4]]},
+  {"id":"ru-slo","language":"ru","kind":"semantic","text":"Как настроить оповещение, чтобы случайный скачок отказов не вызывал тревогу, а продолжительный сбой был заметен?","relevant":[["ru/observability.md",6,7]]},
+  {"id":"ru-inodes","language":"ru","kind":"semantic","text":"На накопителе ещё много гигабайтов, но система отказывается заводить новые файлы. Что проверить?","relevant":[["ru/storage.md",6,7]]}
+]

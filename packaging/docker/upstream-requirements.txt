@@ -1,0 +1,2 @@
+# The only additional import needed to run the pinned upstream search in the test environment.
+tomli-w==1.2.0 --hash=sha256:188306098d013b691fcadc011abd66727d3c414c571bb01b1a174ba8c983cf90

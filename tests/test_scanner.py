@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from memsearch.scanner import scan_paths, should_index_path
+from hybridsearch.scanner import scan_paths
 
 
 def test_scan_finds_markdown_files(tmp_path: Path):
@@ -15,7 +15,7 @@ def test_scan_finds_markdown_files(tmp_path: Path):
     sub.mkdir()
     (sub / "d.md").write_text("# D")
 
-    results = scan_paths([tmp_path])
+    results = scan_paths([tmp_path]).files
     paths = {r.path.name for r in results}
     assert "a.md" in paths
     assert "b.markdown" in paths
@@ -30,7 +30,7 @@ def test_scan_ignores_hidden(tmp_path: Path):
     (tmp_path / ".dotfile.md").write_text("# dot")
     (tmp_path / "visible.md").write_text("# visible")
 
-    results = scan_paths([tmp_path], ignore_hidden=True)
+    results = scan_paths([tmp_path], ignore_hidden=True).files
     paths = {r.path.name for r in results}
     assert "visible.md" in paths
     assert "secret.md" not in paths
@@ -40,20 +40,20 @@ def test_scan_ignores_hidden(tmp_path: Path):
 def test_scan_includes_hidden_when_not_ignored(tmp_path: Path):
     hidden_dir = tmp_path / ".hidden"
     hidden_dir.mkdir()
-    (hidden_dir / "secret.md").write_text("# secret")
+    (hidden_dir / "notes.md").write_text("# Hidden note")
     (tmp_path / ".dotfile.md").write_text("# dot")
 
-    results = scan_paths([tmp_path], ignore_hidden=False)
+    results = scan_paths([tmp_path], ignore_hidden=False).files
     paths = {r.path.name for r in results}
 
-    assert "secret.md" in paths
+    assert "notes.md" in paths
     assert ".dotfile.md" in paths
 
 
 def test_scan_single_file(tmp_path: Path):
     f = tmp_path / "single.md"
     f.write_text("# Single")
-    results = scan_paths([f])
+    results = scan_paths([f]).files
     assert len(results) == 1
     assert results[0].path.name == "single.md"
 
@@ -61,7 +61,7 @@ def test_scan_single_file(tmp_path: Path):
 def test_scan_deduplicates(tmp_path: Path):
     f = tmp_path / "dup.md"
     f.write_text("# Dup")
-    results = scan_paths([f, f, tmp_path])
+    results = scan_paths([f, f, tmp_path]).files
     names = [r.path.name for r in results]
     assert names.count("dup.md") == 1
 
@@ -71,7 +71,7 @@ def test_ignore_support_is_disabled_by_default(tmp_path: Path):
     ignored = tmp_path / "ignored.md"
     ignored.write_text("# Still indexed")
 
-    results = scan_paths([tmp_path])
+    results = scan_paths([tmp_path]).files
 
     assert [result.path for result in results] == [ignored]
 
@@ -83,19 +83,19 @@ def test_scan_applies_gitignore_rules_when_explicitly_enabled(tmp_path: Path):
     ignored.write_text("# Ignored")
     included.write_text("# Included")
 
-    results = scan_paths([tmp_path], ignore_files=[".gitignore"])
+    results = scan_paths([tmp_path], ignore_files=[".gitignore"]).files
 
     assert [result.path for result in results] == [included]
 
 
 def test_scan_never_discovers_ignore_files_from_parent_directory(tmp_path: Path):
-    memory = tmp_path / ".memsearch" / "memory"
+    memory = tmp_path / "nested"
     memory.mkdir(parents=True)
     note = memory / "note.md"
     note.write_text("# Note")
-    (tmp_path / ".gitignore").write_text(".memsearch/memory/note.md\n")
+    (tmp_path / ".gitignore").write_text("nested/note.md\n")
 
-    results = scan_paths([memory], ignore_files=[".gitignore"])
+    results = scan_paths([memory], ignore_files=[".gitignore"]).files
 
     assert [result.path for result in results] == [note]
 
@@ -112,7 +112,7 @@ def test_scan_applies_nested_ignore_files_and_negation(tmp_path: Path):
     private.write_text("# Private")
     kept.write_text("# Kept")
 
-    results = scan_paths([tmp_path], ignore_files=[".gitignore"])
+    results = scan_paths([tmp_path], ignore_files=[".gitignore"]).files
 
     assert {result.path for result in results} == {public, kept}
 
@@ -131,19 +131,19 @@ def test_scan_combines_ignore_files_then_explicit_excludes(tmp_path: Path):
         [tmp_path],
         ignore_files=[".gitignore", ".cursorignore"],
         exclude=["final.md"],
-    )
+    ).files
 
     assert [result.path for result in results] == [from_git]
 
 
-def test_explicit_file_path_bypasses_ignore_rules(tmp_path: Path):
+def test_explicit_file_path_uses_ignore_rules(tmp_path: Path):
     ignored = tmp_path / "ignored.md"
     ignored.write_text("# Explicit")
     (tmp_path / ".gitignore").write_text("ignored.md\n")
 
-    results = scan_paths([ignored], ignore_files=[".gitignore"])
+    results = scan_paths([ignored], allowed_roots=(tmp_path,), ignore_files=[".gitignore"]).files
 
-    assert [result.path for result in results] == [ignored]
+    assert not results
 
 
 def test_should_index_path_matches_directory_scan_behavior(tmp_path: Path):
@@ -157,9 +157,8 @@ def test_should_index_path_matches_directory_scan_behavior(tmp_path: Path):
     included.write_text("# Included")
     hidden.write_text("# Hidden")
 
-    assert not should_index_path(ignored, [tmp_path], ignore_files=[".gitignore"])
-    assert should_index_path(included, [tmp_path], ignore_files=[".gitignore"])
-    assert not should_index_path(hidden, [tmp_path], ignore_files=[".gitignore"])
+    results = scan_paths([ignored, included, hidden], allowed_roots=(tmp_path,), ignore_files=[".gitignore"]).files
+    assert [result.path for result in results] == [included]
 
 
 def test_ignore_file_names_cannot_escape_index_root(tmp_path: Path):
