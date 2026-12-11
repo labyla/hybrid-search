@@ -60,10 +60,9 @@ be prepared on a connected computer and carried to an offline Docker host.
 
 ## Platforms and benchmarks
 
-The Docker images target Linux AMD64 and ARM64. Local validation used Docker
-Desktop on Apple Silicon, with AMD64 running under emulation. The release
-report tracks native Linux acceptance. The evaluation directory contains the
-pinned MemSearch comparison, the English and Russian corpus, and the measured
+The Docker images passed native CI on Linux AMD64 and ARM64. The Python wheel
+is also tested on macOS 15 ARM64. The evaluation directory contains the pinned
+MemSearch comparison, the English and Russian corpus, and the measured
 latencies. [Release validation](docs/release-0.1.3.md) · [Benchmarks](evaluation/README.md)
 
 ## License

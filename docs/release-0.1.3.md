@@ -13,7 +13,7 @@ repository.
 | `src/hybridsearch/` and `tests/` | Search engine, CLI, Python API and regression suite |
 | `Dockerfile`, `.dockerignore` and `compose.yaml` | Runtime build, build context and offline Compose settings |
 | `packaging/docker/` | Runtime assembly, project IDs, ELF and lifecycle checks, parity, benchmarks and OCI release validation |
-| `packaging/` | Wheel and model packaging, plus retained macOS standalone tools |
+| `packaging/` | Wheel and independently versioned model packaging |
 | `.github/workflows/` | Native Linux CI, macOS wheel baseline, application release and model release |
 | `evaluation/` | Frozen corpus, pinned MemSearch baseline and performance data |
 | `docs/` | Architecture, distribution and user references, including historical release reports |
@@ -37,14 +37,24 @@ The Linux acceptance pipeline compares 16 chunks and 96 rankings per
 architecture with the pinned MemSearch build at
 `9cc2d70ad467692cc32102b240724ada4e969969`. The two programs share the same
 container runtime, dependency versions, corpus, model, and settings. The
-native macOS wheel uses the historical macOS record as its comparison.
+local macOS wheel pipeline compares with the historical macOS baseline.
+GitHub Actions compares the macOS wheel with the pinned MemSearch build on
+the same runner, using the same verifier and score tolerance.
 [Evaluation reference](../evaluation/README.md)
 
 | Environment | Installed tests | Retrieval parity | Native dependency check |
 |---|---:|---|---|
+| Native Linux ARM64 on GitHub Actions | 150 passed | 16 chunks and 96 rankings | 167 ELF files |
+| Native Linux AMD64 on GitHub Actions | 150 passed | 16 chunks and 96 rankings | 169 ELF files |
 | Linux ARM64 on Docker Desktop | 150 passed | 16 chunks and 96 rankings | 167 ELF files |
 | Linux AMD64 emulated on the same host | 150 passed | 16 chunks and 96 rankings | 169 ELF files |
 | macOS 15 ARM64 wheel in a clean virtual environment | 150 passed | 16 chunks and 96 historical rankings | Wheel contents and MIT notice |
+
+Both native Linux jobs passed before the macOS standalone pipeline was retired.
+The first hosted macOS job passed all installed tests and exposed a difference
+in dense scores when compared directly with the historical machine. The
+frozen historical record remains available for local verification.
+[Initial GitHub Actions run](https://github.com/labyla/hybrid-search/actions/runs/48738659169)
 
 Both Docker images passed offline CLI and batch comparisons in all three modes,
 BM25 without a model mount, source expansion, incremental indexing and
@@ -98,10 +108,10 @@ export HS_IMAGE=verified:latest
 
 The local host is an Apple Silicon Mac running Linux containers through
 Docker Desktop. The Linux ARM64 run executes natively inside the Docker VM.
-The Linux AMD64 run uses emulation. Hosted workflow execution and native AMD64
-acceptance are required before publication. The 0.1.2 standalone macOS build
-files remain while that acceptance is pending. No remote release or tag was
-published.
+The local Linux AMD64 run uses emulation. Native AMD64 acceptance runs on
+GitHub Actions. The standalone build is retired and its validation report
+and license notices remain in the repository.
+[Historical macOS standalone report](release-0.1.2.md)
 
 Use the version check, independent native pipelines and release dry run
 described in the distribution guide. On an authorized tag run, publication

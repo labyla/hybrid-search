@@ -67,7 +67,7 @@ jobs:
           path: dist/${{ matrix.arch }}/
           if-no-files-found: error
 
-  historical-macos-wheel:
+  macos-wheel:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -77,9 +77,14 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: '0.11.6'
-      - run: packaging/pipeline.sh ci dist/macos-wheel
+      - run: packaging/pipeline.sh ci-runner dist/macos-wheel
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verified-wheel
           path: dist/macos-wheel/*.whl
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: macos-runner-baseline
+          path: dist/macos-wheel/upstream-macos-arm64.json
           if-no-files-found: error

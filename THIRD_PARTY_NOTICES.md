@@ -18,7 +18,9 @@ The supplemental Linux notices cover OpenBLAS, GNU runtime libraries and
 zlib alongside the Milvus Lite native notices.
 [Milvus Lite 2.5.1 source](https://github.com/milvus-io/milvus-lite/tree/v2.5.1)
 
-## Standalone runtime
+## Historical macOS standalone archive (0.1.2)
+
+[Historical release report](docs/release-0.1.2.md)
 
 The archive contains versioned Python distributions listed in its CycloneDX SBOM. License files from the installed wheels are preserved in the packages and indexed under `licenses/wheels/`. The CPython license and notices from the Python Build Standalone distribution are under `licenses/cpython/`. [CPython distribution and source](https://github.com/astral-sh/python-build-standalone/releases/tag/20260408)
 

@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import email
 import gzip
 import hashlib
 import json
 import re
 import shutil
-import subprocess
 import tarfile
 import tempfile
 import urllib.request
@@ -18,7 +16,6 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 import tomllib
-from native import audit
 
 PACKAGING = Path(__file__).resolve().parent
 REPO = PACKAGING.parent
@@ -34,18 +31,12 @@ def write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-POLICY = read_json(PACKAGING / "runtime-allowlist.json")
-CPYTHON = read_json(PACKAGING / "cpython.json")
 MODEL = read_json(PACKAGING / "model-manifest.json")
 BASELINE_MODEL = read_json(REPO / "evaluation/baseline/upstream-9cc2d70-macos-arm64.json")["model"]
 PROJECT = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 VERSION = PROJECT["version"]
-SITE = Path("runtime/lib/python3.13/site-packages")
-STDLIB = SITE.parent
-STANDALONE = f"hybridsearch-{VERSION}-macos-arm64"
 MODEL_BUNDLE = f"bge-m3-int8-{MODEL['revision']}"
 WHEEL = f"hybridsearch-{VERSION}-py3-none-any.whl"
-DIST_INFOS = {f"{name}-{v.format(version=VERSION)}.dist-info": name for name, v in POLICY["site_distributions"].items()}
 
 
 def digest(path: Path) -> str:
@@ -94,50 +85,11 @@ def release_notes(tag: str) -> str:
     raise ValueError(f"Missing CHANGELOG entry for {VERSION}")
 
 
-def allowed_runtime(relative: Path) -> bool:
-    if any(part in POLICY["excluded_directories"] for part in relative.parts):
-        return False
-    if relative.suffix in POLICY["excluded_suffixes"]:
-        return False
-    if relative in (Path("runtime/bin/python3.13"), Path("runtime/lib/libpython3.13.dylib")):
-        return True
-    if relative.is_relative_to(SITE):
-        site_path = relative.relative_to(SITE)
-        top = site_path.parts[0]
-        if any(site_path.is_relative_to(excluded) for excluded in POLICY["site_excluded_subtrees"]):
-            return False
-        if relative.name in {"direct_url.json", "INSTALLER", "REQUESTED"}:
-            return False
-        return top in POLICY["site_roots"] or top in DIST_INFOS
-    if relative.is_relative_to(STDLIB):
-        parts = relative.relative_to(STDLIB).parts
-        if len(parts) == 1:
-            return (relative.suffix == ".py" and relative.name not in POLICY["stdlib_module_exclusions"]) or (
-                relative.name == "LICENSE.txt"
-            )
-        if parts[0] == "lib-dynload" and relative.name.startswith(("_test", "_ctypes_test", "_tkinter", "xx")):
-            return False
-        return parts[0] in POLICY["stdlib_packages"]
-    return False
-
-
-def copy_allowed(source: Path, destination: Path, prefix: Path) -> None:
-    for path in sorted(source.rglob("*")):
-        relative = prefix / path.relative_to(source)
-        if path.is_file() and allowed_runtime(relative):
-            if path.is_symlink() and not path.resolve().is_relative_to(source):
-                raise ValueError(f"External link in runtime inputs: {path}")
-            target = destination / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, target)
-            target.chmod(0o755 if path.stat().st_mode & 0o111 else 0o644)
-
-
 def inventory(root: Path) -> dict:
     return {
         path.relative_to(root).as_posix(): {**fingerprint(path), "executable": bool(path.stat().st_mode & 0o111)}
         for path in sorted(root.rglob("*"))
-        if path.is_file() and path != root / "MANIFEST.json"
+        if path.is_file()
     }
 
 
@@ -171,132 +123,7 @@ def unpack(archive: Path, destination: Path, name: str) -> Path:
     return destination / name
 
 
-def licenses(root: Path, wheels: Path, python_licenses: Path) -> None:
-    shutil.copytree(python_licenses, root / "licenses/cpython")
-    native_licenses = root / "licenses/native"
-    native_licenses.mkdir()
-    for name in POLICY["native_notices"]:
-        shutil.copyfile(NOTICE / name, native_licenses / name)
-    for info, component in DIST_INFOS.items():
-        dest = root / "licenses/wheels" / component
-        dest.mkdir(parents=True)
-        record = wheels / info / "RECORD"
-        if not record.is_file():
-            raise ValueError(f"Missing wheel metadata for {component}")
-        with record.open(newline="", encoding="utf-8") as stream:
-            for row in csv.reader(stream):
-                relative = Path(row[0])
-                if not re.search(r"licen[cs]e|notice|copying", relative.name, re.I):
-                    continue
-                source = wheels / relative
-                if source.is_file() and source.resolve().is_relative_to(wheels):
-                    target = dest / relative
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(source, target)
-        if not any(path.is_file() for path in dest.rglob("*")):
-            fallback = POLICY["notice_fallbacks"].get(component)
-            if fallback is None:
-                raise ValueError(f"No license notice for {component}")
-            shutil.copyfile(NOTICE / fallback, dest / "LICENSE.txt")
-
-
-def build_standalone(work: Path, python_archive: Path, wheels: Path, output: Path) -> None:
-    if digest(python_archive) != CPYTHON["sha256"]:
-        raise ValueError("CPython archive failed integrity check")
-    source = work / "python-source"
-    source.mkdir()
-    subprocess.run(
-        ["/usr/bin/tar", "-xf", python_archive, "-C", source, "python/install", "python/licenses"],
-        check=True,
-    )
-    root = work / STANDALONE
-    root.mkdir()
-    copy_allowed(source / "python/install", root, Path("runtime"))
-    copy_allowed(wheels, root, SITE)
-    shutil.copyfile(PACKAGING / "launcher.sh", root / "hybridsearch")
-    (root / "hybridsearch").chmod(0o755)
-    shutil.copyfile(PACKAGING / "standalone-readme.txt", root / "README.txt")
-    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
-        shutil.copyfile(REPO / name, root / name)
-    licenses(root, wheels, source / "python/licenses")
-    audit(root, repair=True)
-    write_json(root / "MANIFEST.json", {"files": inventory(root), "native": audit(root), "version": VERSION})
-    pack(root, output / f"{STANDALONE}.tar.gz")
-    write_json(output / f"{STANDALONE}.cdx.json", standalone_sbom(root))
-
-
-def component(metadata: email.message.Message) -> dict:
-    result = {"type": "library", "name": metadata["Name"], "version": metadata["Version"]}
-    expression = metadata["License-Expression"]
-    if expression:
-        result["licenses"] = [{"expression": expression}]
-    return result
-
-
-def sbom(name: str, components: list[dict]) -> dict:
-    return {
-        "bomFormat": "CycloneDX",
-        "specVersion": "1.6",
-        "version": 1,
-        "metadata": {"component": {"type": "application", "name": name, "version": VERSION}},
-        "components": components,
-    }
-
-
-def standalone_sbom(root: Path) -> dict:
-    components = [
-        {
-            "type": "application",
-            "name": "CPython",
-            "version": CPYTHON["version"],
-            "hashes": [{"alg": "SHA-256", "content": CPYTHON["sha256"]}],
-            "externalReferences": [{"type": "distribution", "url": CPYTHON["url"]}],
-        }
-    ]
-    components.extend(
-        component(email.message_from_bytes((root / SITE / name / "METADATA").read_bytes()))
-        for name in sorted(DIST_INFOS)
-    )
-    native = read_json(root / "MANIFEST.json")["native"]
-    components.extend(
-        {"type": "file", "name": Path(path).name, "hashes": [{"alg": "SHA-256", "content": digest(root / path)}]}
-        for path in native
-        if "milvus_lite/lib/" in path
-    )
-    return sbom(STANDALONE, components)
-
-
-def verify_standalone(root: Path, bom: Path) -> None:
-    metadata = read_json(root / "MANIFEST.json")
-    files = inventory(root)
-    if metadata["version"] != VERSION or metadata["files"] != files:
-        raise ValueError("Standalone file inventory mismatch")
-    if {SITE / item for item in DIST_INFOS} != {path.relative_to(root) for path in (root / SITE).glob("*.dist-info")}:
-        raise ValueError("Standalone runtime distribution set mismatch")
-    for name in files:
-        path = Path(name)
-        if path.parts[0] == "runtime":
-            if not allowed_runtime(path):
-                raise ValueError(f"Unexpected runtime file: {name}")
-        elif path.parts[0] == "licenses":
-            if len(path.parts) < 3 or path.parts[1] not in {"cpython", "native", "wheels"}:
-                raise ValueError(f"Unexpected license path: {name}")
-        elif name not in {"hybridsearch", "README.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"}:
-            raise ValueError(f"Unexpected archive file: {name}")
-    required = ("hybridsearch", "README.txt", "LICENSE", "THIRD_PARTY_NOTICES.md", "runtime/bin/python3.13")
-    for name in required:
-        if name not in files:
-            raise ValueError(f"Missing standalone file: {name}")
-    if (root / "LICENSE").read_bytes() != (REPO / "LICENSE").read_bytes():
-        raise ValueError("Standalone license mismatch")
-    for folder in ("cpython", "native", *[f"wheels/{name}" for name in DIST_INFOS.values()]):
-        if not any(path.is_file() for path in (root / "licenses" / folder).rglob("*")):
-            raise ValueError(f"Missing notices for {folder}")
-    if audit(root) != metadata["native"] or read_json(bom) != standalone_sbom(root):
-        raise ValueError("Standalone native inventory or SBOM mismatch")
-
-
-def wheel_sbom(wheel: Path) -> dict:
+def verify_wheel(wheel: Path) -> None:
     info = f"hybridsearch-{VERSION}.dist-info"
     support = {"METADATA", "WHEEL", "entry_points.txt", "RECORD", "licenses/LICENSE"}
     sources = {path.relative_to(REPO / "src").as_posix() for path in (REPO / "src/hybridsearch").rglob("*.py")}
@@ -313,7 +140,6 @@ def wheel_sbom(wheel: Path) -> dict:
             raise ValueError("Wheel metadata or license mismatch")
         if any(archive.read(name) != (REPO / "src" / name).read_bytes() for name in sources):
             raise ValueError("Wheel source does not match checkout")
-    return sbom("hybridsearch-wheel", [component(metadata)])
 
 
 def build_model(work: Path, output: Path, source: Path | None) -> None:
@@ -343,19 +169,15 @@ def verify_model(root: Path) -> None:
             raise ValueError(f"Model archive failed integrity check: {name}")
 
 
-def checksums(output: Path, *, model_only: bool, verify: bool = False) -> None:
-    names = (
-        [f"{MODEL_BUNDLE}.tar.gz"]
-        if model_only
-        else [WHEEL, f"{WHEEL}.cdx.json", f"{STANDALONE}.tar.gz", f"{STANDALONE}.cdx.json", "RELEASE_NOTES.md"]
-    )
+def model_checksums(output: Path, *, verify: bool = False) -> None:
+    name = f"{MODEL_BUNDLE}.tar.gz"
     manifest = output / "SHA256SUMS"
-    if {path.name for path in output.iterdir()} - {"SHA256SUMS"} != set(names):
-        raise ValueError("Unexpected files in release output directory")
-    content = "".join(f"{digest(output / name)}  {name}\n" for name in sorted(names))
+    if {path.name for path in output.iterdir()} - {"SHA256SUMS"} != {name}:
+        raise ValueError("Unexpected files in model release output directory")
+    content = f"{digest(output / name)}  {name}\n"
     if verify:
         if manifest.read_text(encoding="utf-8") != content:
-            raise ValueError("Release SHA256SUMS mismatch")
+            raise ValueError("Model SHA256SUMS mismatch")
     else:
         manifest.write_text(content, encoding="utf-8")
 
@@ -368,24 +190,19 @@ def main() -> None:
             "names",
             "assets",
             "baseline-assets",
-            "cpython",
-            "app",
             "model",
             "verify-wheel",
-            "verify-app",
             "verify-model",
             "check-tag",
         ),
     )
     cli.add_argument("--out", type=Path)
     cli.add_argument("--source", type=Path)
-    cli.add_argument("--wheels", type=Path)
-    cli.add_argument("--python-archive", type=Path)
     cli.add_argument("--tag")
     args = cli.parse_args()
     action = args.action
     if action == "names":
-        print(VERSION, WHEEL, STANDALONE, MODEL_BUNDLE, model_tag(), CPYTHON["version"], UPSTREAM_SHA)
+        print(WHEEL, MODEL_BUNDLE, model_tag(), UPSTREAM_SHA)
         return
     if action == "check-tag":
         if args.tag == model_tag():
@@ -397,43 +214,22 @@ def main() -> None:
         cli.error("--out is required")
     output = args.out.resolve()
     if action == "verify-wheel":
-        wheel_sbom(output)
+        verify_wheel(output)
         print("Wheel contents, version and license verified.")
         return
     if action in {"assets", "baseline-assets"}:
         model_assets(output, args.source, BASELINE_MODEL if action == "baseline-assets" else MODEL)
         return
-    if action == "cpython":
-        if not output.is_file():
-            download(CPYTHON["url"], output)
-        if digest(output) != CPYTHON["sha256"]:
-            raise ValueError("CPython archive failed integrity check")
-        return
     with tempfile.TemporaryDirectory(prefix="hs-artifact-", dir="/private/tmp") as tmp:
         work = Path(tmp)
-        if action == "app":
-            notes = release_notes(args.tag)
-            (output / "RELEASE_NOTES.md").write_text(notes + "\n", encoding="utf-8")
-            write_json(output / f"{WHEEL}.cdx.json", wheel_sbom(output / WHEEL))
-            build_standalone(work, args.python_archive, args.wheels.resolve(), output)
-            checksums(output, model_only=False)
-        elif action == "model":
+        if action == "model":
             if args.tag != model_tag():
                 raise ValueError(f"Expected immutable revision tag {model_tag()}")
             output.mkdir(parents=True, exist_ok=True)
             build_model(work, output, args.source)
-            checksums(output, model_only=True)
-        elif action == "verify-app":
-            checksums(output, model_only=False, verify=True)
-            if read_json(output / f"{WHEEL}.cdx.json") != wheel_sbom(output / WHEEL):
-                raise ValueError("Wheel SBOM mismatch")
-            if (output / "RELEASE_NOTES.md").read_text(encoding="utf-8").strip() != release_notes(f"v{VERSION}"):
-                raise ValueError("Release notes do not match CHANGELOG")
-            root = unpack(output / f"{STANDALONE}.tar.gz", work, STANDALONE)
-            verify_standalone(root, output / f"{STANDALONE}.cdx.json")
-            print("Wheel, standalone archive, licenses, SBOMs and checksums verified.")
-        elif action == "verify-model":
-            checksums(output, model_only=True, verify=True)
+            model_checksums(output)
+        else:
+            model_checksums(output, verify=True)
             root = unpack(output / f"{MODEL_BUNDLE}.tar.gz", work, MODEL_BUNDLE)
             verify_model(root)
             print("Model archive, manifest, license and checksums verified.")

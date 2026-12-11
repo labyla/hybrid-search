@@ -34,7 +34,7 @@ body:
     attributes:
       label: hybridsearch version
       description: Output of `hybridsearch --version` or `pip show hybridsearch`.
-      placeholder: "0.1.2"
+      placeholder: "0.1.3"
     validations:
       required: true
 
@@ -43,6 +43,8 @@ body:
     attributes:
       label: Operating system
       options:
+        - Linux AMD64
+        - Linux ARM64
         - macOS 15 ARM64
         - Other
     validations:
@@ -53,11 +55,11 @@ body:
     attributes:
       label: Python version
       description: Output of `python --version`.
-      placeholder: "3.13.13 (wheel) or bundled CPython (standalone)"
+      placeholder: "3.13.13 (wheel)"
     validations:
       required: true
   - type: input
     id: mode
     attributes:
       label: Installation and search mode
-      placeholder: "wheel or standalone, hybrid or dense or bm25"
+      placeholder: "Docker or wheel, hybrid or dense or bm25"

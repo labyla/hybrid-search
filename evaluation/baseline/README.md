@@ -37,6 +37,8 @@ PROFILE='(version 1) (allow default) (deny network* (remote ip)) (deny network-b
 
 The verifier checks chunk content and metadata, candidate membership and rank, and allows a score tolerance of `1e-6` and permutations within score ties. The script validates actual primary keys against the upstream algorithm, then records keys derived from paths relative to the fixture root so a checkout can be moved. Hybrid rankings go through the public upstream API. Dense and BM25 rankings come from individual Milvus queries against the same collection. Both k=5 and k=10 are captured because upstream RRF uses the requested result count as the depth of each channel.
 
+`packaging/pipeline.sh ci OUT` compares the installed macOS ARM64 wheel against the historical JSON. Hosted macOS CI uses `packaging/pipeline.sh ci-runner OUT` to record pinned MemSearch on the same runner before comparing the wheel with the same verifier. GitHub Actions retains the runner's upstream capture as `macos-runner-baseline`.
+
 ## Reading the timings
 
 | Key | Measured interval |

@@ -4,6 +4,7 @@
 
 - Added offline Docker distribution for Linux AMD64 and ARM64, with a persistent index volume per project or Git worktree and a read-only model mount.
 - Added native Linux parity and release checks, OCI image attestations, and offline image export instructions. The Python wheel and separately versioned model remain available.
+- Retired the macOS standalone build. The macOS ARM64 wheel remains covered by the historical baseline.
 - Preserved the search engine, index format, CLI and Python API.
 
 ## 0.1.2

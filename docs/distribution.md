@@ -1,9 +1,8 @@
 # Distribution
 
-HybridSearch ships as a Docker image targeting Linux AMD64 and ARM64, with a
-Python wheel for virtual environments. The release report distinguishes the
-verified platforms from those awaiting native acceptance. The model archive
-follows its own release cycle.
+HybridSearch ships as a Docker image verified on native Linux AMD64 and ARM64.
+The Python wheel installs in a virtual environment and is also tested on
+macOS 15 ARM64. The model archive follows its own release cycle.
 [Release validation](release-0.1.3.md)
 
 ## Model archive
@@ -169,9 +168,10 @@ validated independently against the historical macOS ARM64 baseline.
    compares it against the pinned MemSearch, and retains its exact digest.
    Its test inputs are acquired at build time or supplied locally using
    `HS_MODEL_SOURCE` and `HS_UPSTREAM`.
-3. Dispatch the **Application release** workflow on the candidate commit with
-   the intended version tag as input for a hosted dry run. The two native
-   Linux jobs and the historical macOS wheel job must pass. The workflow
+3. Verify that the default branch contains the HybridSearch **Application
+   release** workflow, then dispatch it on the candidate branch with the
+   intended version tag as input for a hosted dry run. The two native
+   Linux jobs and the macOS wheel job must pass. The workflow
    collects the two checked OCI archives and assembles their original
    manifests and attestations. It uploads checksummed artifacts for review.
 4. Following release authorization, arrange the repository's
