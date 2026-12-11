@@ -70,6 +70,8 @@ fi
 baseline="$repo/evaluation/baseline/upstream-9cc2d70-macos-arm64.json"
 if [[ "$mode" == ci-runner ]]; then
     baseline="$out/upstream-macos-arm64.json"
+    uv pip install --require-hashes --no-deps --python "$test_python" \
+        -r "$repo/packaging/docker/upstream-requirements.txt"
     /usr/bin/sandbox-exec -p "$profile" "$test_python" -B "$repo/evaluation/upstream_baseline.py" \
         --upstream "$upstream" --model-dir "$work/model" --output "$baseline"
 fi
