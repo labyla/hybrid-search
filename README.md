@@ -18,32 +18,32 @@ flowchart LR
 
 [Architecture](docs/architecture.md)
 
-## Docker quick start
+## Installation
 
-1. Obtain the HybridSearch image and the independently released BGE-M3 INT8
-   model archive. Verify and extract the model. [Distribution guide](docs/distribution.md)
-2. Export the canonical root of a project or Git worktree, then derive its ID.
-   On a host without Python, assign a unique stable ID for the worktree.
-3. Set `HS_MODEL_DIR` to the extracted inner `model/` directory and pull or
-   load the image before running Compose.
+Use Bash on Linux, macOS or Windows via WSL2 with a running Docker engine.
+The installer pulls the pinned HybridSearch 0.1.3 image and verifies the
+BGE-M3 INT8 archive. It requires no Python, Compose or sudo.
 
 ```sh
-export HS_PROJECT_DIR=/absolute/path/to/notes
-export HS_PROJECT_ID="$(python3 packaging/docker/project-id.py "$HS_PROJECT_DIR")"
-export HS_MODEL_DIR=/absolute/path/to/bge-m3-int8/model
-export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.1.3
-
-docker compose run --rm -T hybridsearch index --json
-docker compose run --rm -T hybridsearch search "connection timeout" --mode hybrid
-docker compose run --rm -T hybridsearch search "why did the connection fail?" --mode dense
-docker compose run --rm -T hybridsearch search "statement_timeout" --mode bm25 --json
-printf '%s\n' '["statement_timeout","connection timeout"]' |
-  docker compose run --rm -T hybridsearch search-batch --input - --json
+curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.sh | bash
 ```
 
-Compose runs one CLI command at a time and stores the index in a named volume.
-Use the direct `docker run` example for BM25 without a model mount or for
-running outside this repository. [Direct Docker commands and volume management](docs/distribution.md#run-with-docker) · [CLI reference](docs/cli.md)
+The command goes in `~/.local/bin`. If needed, run
+`export PATH="$HOME/.local/bin:$PATH"` in your shell.
+
+## Quick Start
+
+From your project directory, index the files and run a hybrid search.
+
+```sh
+hybridsearch index
+hybridsearch search "connection timeout"
+```
+
+Each command runs offline. Each project or Git worktree has its own Docker
+volume. Run `hybridsearch index` again after editing files.
+
+[Installer options and path mapping](docs/distribution.md#bash-installer) · [CLI reference](docs/cli.md) · [Direct Docker and Compose](docs/distribution.md#run-with-docker)
 
 ## Python wheel and configuration
 

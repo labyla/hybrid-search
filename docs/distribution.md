@@ -5,6 +5,43 @@ The Python wheel installs in a virtual environment and is also tested on
 macOS 15 ARM64. The model archive follows its own release cycle.
 [Release validation](release-0.1.3.md)
 
+## Bash installer
+
+The [quick start](../README.md#installation) uses Bash, Docker, curl, tar and
+`sha256sum` or `shasum`. On Windows run it inside WSL2 with Docker access.
+For a custom installation, pass options after `bash -s --`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.sh |
+  bash -s -- --version 0.1.3 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
+```
+
+The installer pins version 0.1.3 by digest. It stores the model under
+`INSTALL_DIR/models/bge-m3-int8-REVISION/model` and records the image and
+model path in the installed Bash command. Use `--model-dir DIR` to select
+the directory containing the ONNX file and tokenizer. A repeat install
+verifies both files and skips the download when they match. Use
+`--no-model` for an existing index with BM25 or `--help` for all options.
+
+The wrapper uses the nearest ancestor (including the current directory)
+containing a `.git` file or directory or a `.hybridsearch.toml` file.
+It falls back to the current directory. Global `--project` and `--model-dir`
+take host paths before the command. The wrapper resolves symlinks and
+uses the same project ID and volume as the Docker example below.
+For each returned source, replace `/worktrees/<id>` with the canonical
+host project directory. See [paths and permissions](#paths-permissions-and-locking).
+
+Use relative file arguments inside the mounted project. The working directory
+tracks your current subdirectory, or the project root when invoked from outside.
+Absolute paths passed to subcommands and `--index-path` are container paths.
+Keep custom indexes under the writable `/state/index/` directory.
+
+```sh
+hybridsearch --project "$HOME/Work Notes" index
+hybridsearch --project "$HOME/Work Notes" search statement_timeout --mode bm25 --json
+printf '%s\n' '["redis","connection timeout"]' | hybridsearch search-batch --input -
+```
+
 ## Model archive
 
 Download the BGE-M3 INT8 archive and its `SHA256SUMS` from the independent model
