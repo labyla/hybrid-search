@@ -7,22 +7,28 @@ installations and API use outside Docker.
 
 ```mermaid
 flowchart LR
-    Client["CLI or Python API"] --> Engine["HybridSearch"]
-    Files["Read-only source bind mount"] --> Engine
-    Model["Read-only local model"] --> ONNX["ONNX Runtime CPU"]
-    Engine --> ONNX
-    Engine <-->|"Unix socket"| Lite["Temporary Milvus Lite process"]
-    Lite --> Volume["Per-worktree index volume"]
-    Engine --> Hits["Ranked passages and source metadata"]
+    subgraph Host
+        Wrapper["Bash CLI and settings"]
+        Files["Project files"]
+    end
+    Wrapper -->|Run| Engine
+    Files -->|Read-only| Engine
+    subgraph Container["Offline container from the published image"]
+        Engine["HybridSearch"] --> ONNX["ONNX Runtime"]
+        Engine <-->|Unix socket| Lite["Milvus Lite"]
+    end
+    Model["Shared volume per model revision"] -->|Read-only| ONNX
+    Lite <-->|Read-write| Volume["Index volume per worktree"]
 ```
 
-[Architecture](docs/architecture.md)
+[Architecture](docs/architecture.md) · [Build from source for development](docs/distribution.md#build-from-source-developers)
 
 ## Installation
 
 Use Bash on Linux, macOS or Windows via WSL2 with a running Docker engine.
-The installer pulls the pinned HybridSearch 0.1.3 image and verifies the
-BGE-M3 INT8 archive. It requires no Python, Compose or sudo.
+The installer pulls the pinned HybridSearch 0.1.3 image and prepares one
+shared Docker volume per BGE-M3 INT8 revision. Docker must support volume
+subpaths. Installation requires no host Python, Compose or sudo.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.sh | bash
@@ -30,6 +36,10 @@ curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.s
 
 The command goes in `~/.local/bin`. If needed, run
 `export PATH="$HOME/.local/bin:$PATH"` in your shell.
+
+Upgrading from the earlier Bash installer? Rerun it with the same
+installation directory. It imports the verified bundle, keeps the original
+files and reuses existing index volumes. [Migration and custom models](docs/distribution.md#model-volumes)
 
 ## Quick Start
 
@@ -44,6 +54,14 @@ Each command runs offline. Each project or Git worktree has its own Docker
 volume. Run `hybridsearch index` again after editing files.
 
 [Installer options and path mapping](docs/distribution.md#bash-installer) · [CLI reference](docs/cli.md) · [Direct Docker and Compose](docs/distribution.md#run-with-docker)
+
+## Agent Skills
+
+The [HybridSearch skill](skills/hybridsearch/SKILL.md) helps agents choose a
+search mode, batch related queries and verify passages against local files.
+After [installing the CLI](#installation), copy the `skills/hybridsearch/`
+folder into your agent's configured skills directory and reload its skills.
+If your agent accepts instruction files directly, point it to that `SKILL.md`.
 
 ## Python wheel and configuration
 

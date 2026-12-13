@@ -4,8 +4,13 @@
 
 ```mermaid
 flowchart TB
-    Sources["Authoritative project files"]
-    Assets["Shared local ONNX bundle"]
+    subgraph Host
+        Sources["Authoritative project files"]
+        Installer["install.sh"] --> Wrapper["Bash wrapper with pinned settings"]
+    end
+    Image["Docker image with HybridSearch and runtime dependencies"] --> Setup["Temporary setup container"]
+    Installer -->|Verified archive or previous host bundle| Setup
+    Setup -->|Validate and publish ready directory| Assets["Shared Docker model volume per revision"]
     Database["One named volume per worktree"]
     subgraph Container["Offline command container"]
         CLI["Click CLI"] --> Core["HybridSearch"]
@@ -16,13 +21,15 @@ flowchart TB
         Core --> Store["MilvusStore and PyMilvus"]
         Store <-->|"Unix socket in /tmp"| Native["Temporary Milvus Lite process"]
     end
+    Wrapper -->|Run one command| CLI
+    Image -->|Start isolated runtime| CLI
     Sources -->|"Read-only mount"| Scan
-    Assets -->|"Read-only mount"| ONNX
+    Assets -->|"ready/model mounted read-only at /model"| ONNX
     Project -->|"Select active generation"| Database
     Native --> Database
 ```
 
-Source files are authoritative. The index stores derived passages, source metadata and embeddings. Each project or Git worktree has its own index directory. Its manifest records the owner, active generation, schema, indexing settings, model digest and dimensions. Several indexes can use the same local model bundle. A native Python API instance uses the same engine and lifecycle, with a native index directory. [Container paths and permissions](distribution.md#paths-permissions-and-locking) [Pinned MemSearch reference](../evaluation/baseline/README.md)
+Source files are authoritative. The index stores derived passages, source metadata and embeddings. Each project or Git worktree has its own index directory. Its manifest records the owner, active generation, schema, indexing settings, model digest and dimensions. All worktrees using a revision share its model volume. Only the installer writes to it. The manifest, license and notice sit beside `ready/model`, so the embedding digest covers exactly the original relative filenames and bytes. An explicit host model uses a read-only bind mount instead. A native Python API instance uses the same engine and lifecycle, with a native index directory. [Container paths and permissions](distribution.md#paths-permissions-and-locking) [Pinned MemSearch reference](../evaluation/baseline/README.md)
 
 ## Indexing
 

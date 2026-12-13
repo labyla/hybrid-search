@@ -7,7 +7,7 @@ macOS 15 ARM64. The model archive follows its own release cycle.
 
 ## Bash installer
 
-The [quick start](../README.md#installation) uses Bash, Docker, curl, tar and
+The [quick start](../README.md#installation) uses Bash, Docker with volume subpath support, curl, tar and
 `sha256sum` or `shasum`. On Windows run it inside WSL2 with Docker access.
 For a custom installation, pass options after `bash -s --`.
 
@@ -16,12 +16,10 @@ curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.s
   bash -s -- --version 0.1.3 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
 ```
 
-The installer pins version 0.1.3 by digest. It stores the model under
-`INSTALL_DIR/models/bge-m3-int8-REVISION/model` and records the image and
-model path in the installed Bash command. Use `--model-dir DIR` to select
-the directory containing the ONNX file and tokenizer. A repeat install
-verifies both files and skips the download when they match. Use
-`--no-model` for an existing index with BM25 or `--help` for all options.
+The installer pins version 0.1.3 by digest. The Bash command stores the
+image reference and model mount settings. Use `--no-model` for a wrapper
+without a default model mount, or `--help` for all options. BM25 searches
+use an existing index without mounting weights.
 
 The wrapper uses the nearest ancestor (including the current directory)
 containing a `.git` file or directory or a `.hybridsearch.toml` file.
@@ -42,12 +40,60 @@ hybridsearch --project "$HOME/Work Notes" search statement_timeout --mode bm25 -
 printf '%s\n' '["redis","connection timeout"]' | hybridsearch search-batch --input -
 ```
 
+## Model volumes
+
+The default installer shares one Docker named volume per full model revision
+across projects on the same Docker engine. Each worktree keeps its own index.
+The installer checks the downloaded archive's SHA-256 and streams it into a
+temporary offline container using the published image. It verifies all five
+files and their read permissions before renaming the staged directory to
+`ready`. Only `ready/model` (ONNX weights and tokenizer) mounts at `/model`.
+The manifest, license and notice stay in `ready/`. Rerunning the installer
+checks the volume contents before deciding whether to download anything.
+
+```sh
+export HS_MODEL_VOLUME=hybridsearch-model-bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822
+docker volume ls --filter name=hybridsearch-
+docker volume inspect "$HS_MODEL_VOLUME"
+```
+
+### Migrate or change revisions
+
+Rerun the [installer](../README.md#installation) on the same Docker engine.
+Repeat any custom `--install-dir` and `--bin-dir` options. The installer looks
+for the previous bundle in `INSTALL_DIR/models/bge-m3-int8-REVISION/`.
+A matching bundle imports directly. Incomplete or mismatched bundles require
+a verified archive download. The installer leaves host files in place.
+Keep the same project paths to reuse existing indexes without a rebuild.
+
+When an installer pins a new revision, rerun it to provision a separate
+volume. Update `HS_MODEL_VOLUME` for manual Docker and Compose runs.
+A change to the actual model identity requires rebuilding affected indexes.
+After switching every client and stopping containers using the old revision,
+remove only the obsolete volume by its full name. Replace `OLD_REVISION`
+with the old hash from the volume listing.
+
+```sh
+docker volume rm hybridsearch-model-bge-m3-int8-OLD_REVISION
+```
+
+### Custom host models
+
+Use an existing host directory containing the tokenizer and ONNX files.
+Pass it to the installer to persist the override, or before a CLI command
+for a single invocation. Both mount it read-only and skip the shared model.
+
+```sh
+bash install.sh --model-dir "/path/to/custom/model"
+hybridsearch --model-dir "/path/to/custom/model" index
+```
+
 ## Model archive
 
-Download the BGE-M3 INT8 archive and its `SHA256SUMS` from the independent model
-release. Verify the archive before extraction. It contains a manifest with the
-source revision, per-file hashes, tokenizer, weights, and license. Use the inner
-`model/` directory as `HS_MODEL_DIR`. The same read-only directory can be used
+For native installations or manual offline transfer, download the BGE-M3 INT8
+archive and its `SHA256SUMS` from the independent model release.
+Verify it before extraction. Use the inner
+`model/` directory for `--model-dir`. The same read-only directory can be used
 by several worktrees. A previously prepared local model directory also works
 if it contains the files specified by the embedding settings.
 [Model settings](local-models.md) · [Baseline assets](../evaluation/baseline/README.md)
@@ -62,16 +108,15 @@ tar -xf bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822.tar.gz
 The commands below assume Docker Engine with `docker compose` available when
 using the Compose example. Pull the approved image version on a connected
 computer or load it from an offline archive. Replace the image reference with
-its release digest to pin the exact tested contents. To try the distribution
-from a source checkout before a registry release, build for your local engine
-using `docker buildx build --load -t hybridsearch:0.1.3 .` and set
-`HS_IMAGE=hybridsearch:0.1.3` in place of the registry image.
+its release digest to pin the exact tested contents. The installer and the
+commands below use the published image directly. First prepare the
+[shared model volume](#model-volumes) with the installer.
 
 ```sh
 export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.1.3
 export HS_PROJECT_DIR="$(cd /path/to/your/worktree && pwd -P)"
 export HS_PROJECT_ID="$(python3 packaging/docker/project-id.py "$HS_PROJECT_DIR")"
-export HS_MODEL_DIR=/absolute/path/to/extracted/model
+export HS_MODEL_VOLUME=hybridsearch-model-bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822
 docker pull "$HS_IMAGE"
 docker volume create "hybridsearch-$HS_PROJECT_ID"
 ```
@@ -92,7 +137,7 @@ hs() {
     "$@"
 }
 
-hs --mount "type=bind,src=$HS_MODEL_DIR,dst=/model,readonly" \
+hs --mount "type=volume,src=$HS_MODEL_VOLUME,dst=/model,volume-subpath=ready/model,readonly" \
   "$HS_IMAGE" --project "/worktrees/$HS_PROJECT_ID" index --json
 hs "$HS_IMAGE" --project "/worktrees/$HS_PROJECT_ID" search "statement_timeout" --mode bm25 --json
 ```
@@ -105,7 +150,8 @@ exit-code contracts are those of the native CLI. [CLI reference](cli.md)
 
 The repository's `compose.yaml` uses the same mounts and isolation. With the
 variables above, run the following from the directory containing the file.
-For a BM25 run without a model bind, use the direct command above.
+Compose needs volume subpath support and an existing external model volume.
+For BM25 without a model mount, use the wrapper or direct command above.
 
 ```sh
 docker compose run --rm -T hybridsearch index --json
@@ -119,7 +165,7 @@ printf '%s\n' '["redis","statement_timeout"]' |
 | Location on the host | Location in the container |
 |---|---|
 | Canonical worktree root | `/worktrees/$HS_PROJECT_ID` |
-| Extracted model directory | `/model` |
+| `ready/model` in the shared model volume, or a custom host directory | `/model` |
 | Docker named volume `hybridsearch-$HS_PROJECT_ID` | `/state`, with the index in `/state/index` |
 
 If JSON reports `/worktrees/<id>/docs/setup.md`, open
@@ -151,6 +197,19 @@ discards the derived index. Stop any command using it first. To replace the
 active index while retaining a valid previous generation on failure, use
 `rebuild` within the same volume with the model attached.
 
+## Build from source (developers)
+
+To test local changes, run these commands from the repository root with
+Docker Buildx. Use the same project and model settings as above.
+
+```sh
+docker buildx build --load -t hybridsearch:dev .
+export HS_IMAGE=hybridsearch:dev
+```
+
+Use this image with the direct Docker or Compose examples. The installed
+Bash wrapper always uses its pinned release image.
+
 ## Transfer to an offline host
 
 Pull the platform needed by the destination on a connected machine.
@@ -167,6 +226,9 @@ shasum -a 256 -c hybridsearch-docker.tar.sha256
 docker load -i hybridsearch-docker.tar
 ```
 
+On a fresh offline engine, extract the verified archive and replace the
+model mount in the direct Docker example with
+`--mount "type=bind,src=/absolute/path/to/extracted/model,dst=/model,readonly"`.
 Keep `--pull=never` or the Compose `pull_policy: never` and `--network=none`
 for application runs. The workspace files and volume stay on the offline
 host. Current versions of the Docker client and engine support
