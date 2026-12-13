@@ -19,15 +19,19 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      - type: bind
-        source: ${HS_MODEL_DIR:?Set HS_MODEL_DIR to the extracted model directory}
+      - type: volume
+        source: model
         target: /model
         read_only: true
-        bind:
-          create_host_path: false
+        volume:
+          subpath: ready/model
+          nocopy: true
       - type: volume
         source: index
         target: /state
 volumes:
+  model:
+    external: true
+    name: ${HS_MODEL_VOLUME:-hybridsearch-model-bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822}
   index:
     name: hybridsearch-${HS_PROJECT_ID:?Set HS_PROJECT_ID to a stable worktree ID}

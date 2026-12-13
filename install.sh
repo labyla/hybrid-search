@@ -7,9 +7,9 @@ usage() {
 Usage: bash install.sh [options]
   --version VERSION  Published application version (default: 0.1.3)
   --install-dir DIR  Installation directory (default: ~/.local/share/hybridsearch)
-  --model-dir DIR    Directory for ONNX weights and tokenizer (default: INSTALL_DIR/models/bge-m3-int8-REVISION/model)
+  --model-dir DIR    Use an existing host model instead of the shared Docker volume
   --bin-dir DIR      Command directory (default: ~/.local/bin)
-  --no-model         Skip the model download
+  --no-model         Skip model installation and the default model mount
   --help             Show this help
 HELP
 }
@@ -22,6 +22,104 @@ sha256() {
     else
         shasum -a 256 < "$1"
     fi | awk '{print $1}'
+}
+
+# Only the installer writes to the model volume. The runtime sees ready/model.
+model_container() {
+    docker run --rm -i --pull=never --network=none --read-only --user 0:0 \
+        --cap-drop=ALL --security-opt=no-new-privileges \
+        --mount "type=volume,src=$model_volume,dst=/bundle" \
+        --entrypoint /usr/local/bin/python3.13 "$image" -B -c "$model_setup" "$model" "$1"
+}
+
+prepare_model() {
+    model_setup=$(cat <<'PYTHON'
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import sys
+import tarfile
+import tempfile
+import uuid
+
+model, action = sys.argv[1:]
+expected = {
+    "model/model_quantized.onnx": "16de7ea1146ca427e14938ec3e9abfdcaff0e6ac76434cd693ac35d761250bcb",
+    "model/tokenizer.json": "249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4",
+    "manifest.json": "381e7cefc58d5f303db2c378268c403cfb053fb968d71c9e07feac307b766482",
+    "LICENSE": "587a673933425dbc36ec61268d3b954051b2d3ef3c9b322ede357976055ffdd5",
+    "NOTICE": "778fac0385d4746160c8c94f2196f4af49c4bac5b23337394b64bc033f1d57c1",
+}
+
+def valid(root):
+    for directory in (root, root / "model"):
+        if directory.is_symlink() or not directory.is_dir() or directory.stat().st_mode & 5 != 5:
+            return False
+    if {p.name for p in (root / "model").iterdir()} != {"model_quantized.onnx", "tokenizer.json"}:
+        return False
+    for name, digest in expected.items():
+        path = root / name
+        if path.is_symlink() or not path.is_file() or not path.stat().st_mode & 4:
+            return False
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                return False
+    return True
+
+volume = Path("/bundle")
+ready = volume / "ready"
+lock = os.open(volume, os.O_RDONLY)
+fcntl.flock(lock, fcntl.LOCK_EX)
+if valid(ready):
+    sys.exit(0)
+if action == "check":
+    sys.exit(10)
+
+with tempfile.TemporaryDirectory(dir=volume) as temp:
+    stage = Path(temp) / "bundle"
+    (stage / "model").mkdir(parents=True)
+    with tarfile.open(fileobj=sys.stdin.buffer, mode="r|*") as archive:
+        for member in archive:
+            name = member.name.removeprefix(model + "/")
+            if name in expected and member.isfile():
+                with (stage / name).open("xb") as output:
+                    shutil.copyfileobj(archive.extractfile(member), output)
+    if not valid(stage):
+        sys.exit(11)
+    if ready.exists() or ready.is_symlink():
+        ready.rename(volume / ("incomplete-" + uuid.uuid4().hex))
+    stage.rename(ready)
+PYTHON
+    )
+    docker volume create "$model_volume" >/dev/null
+    if model_container check </dev/null; then
+        printf 'Verified existing volume %s\n' "$model_volume"
+        return
+    else
+        result=$?
+        [[ $result == 10 ]] || fail "Could not check $model_volume (exit $result)."
+    fi
+
+    legacy="$install_dir/models/$model"
+    if [[ -f $legacy/model/model_quantized.onnx && -f $legacy/model/tokenizer.json &&
+          -f $legacy/manifest.json && -f $legacy/LICENSE && -f $legacy/NOTICE ]]; then
+        if COPYFILE_DISABLE=1 tar -cf - -C "$install_dir/models" \
+            "$model"/{LICENSE,NOTICE,manifest.json,model/model_quantized.onnx,model/tokenizer.json} |
+            model_container migrate; then
+            printf 'Imported verified model from %s\n' "$legacy"
+            return
+        else
+            result=$?
+            [[ $result == 11 ]] || fail "Could not import the local model (exit $result)."
+        fi
+    fi
+
+    url="https://github.com/labyla/hybrid-search/releases/download/model-$model/$model.tar.gz"
+    curl -fsSL --retry 3 "$url" -o "$work/model.tar.gz"
+    [[ $(sha256 "$work/model.tar.gz") == "$archive_sha" ]] || fail "Model archive SHA-256 mismatch."
+    model_container install < "$work/model.tar.gz" || fail "Model installation failed."
 }
 
 install_hybridsearch() {
@@ -59,8 +157,12 @@ install_hybridsearch() {
     mkdir -p -- "$install_dir" "$bin_dir"
     install_dir=$(cd -P -- "$install_dir" && pwd -P)
     bin_dir=$(cd -P -- "$bin_dir" && pwd -P)
-    model_dir=${model_dir:-"$install_dir/models/$model/model"}
-    [[ $model_dir == /* ]] || model_dir="$(pwd -P)/$model_dir"
+    model_volume=
+    if [[ -n $model_dir ]]; then
+        model_dir=$(cd -P -- "$model_dir" && pwd -P) || fail "Check --model-dir."
+    elif [[ $download == yes ]]; then
+        model_volume="hybridsearch-model-$model"
+    fi
     target="$bin_dir/hybridsearch"
     if [[ -e $target || -L $target ]]; then
         [[ -f $target && ! -L $target ]] && grep -qxF '# HybridSearch Docker wrapper' "$target" ||
@@ -69,29 +171,13 @@ install_hybridsearch() {
     docker pull "$image"
     work=$(mktemp -d "$install_dir/.install.XXXXXXXX")
     trap 'rm -rf -- "$work"' EXIT
-    if [[ $download == yes ]]; then
-        if [[ -f $model_dir/model_quantized.onnx && -f $model_dir/tokenizer.json ]] &&
-           [[ $(sha256 "$model_dir/model_quantized.onnx") == 16de7ea1146ca427e14938ec3e9abfdcaff0e6ac76434cd693ac35d761250bcb ]] &&
-           [[ $(sha256 "$model_dir/tokenizer.json") == 249df0778f236f6ece390de0de746838ef25b9d6954b68c2ee71249e0a9d8fd4 ]]; then
-            printf 'Model already verified at %s\n' "$model_dir"
-        else
-            for file in model_quantized.onnx tokenizer.json; do
-                [[ ! -e $model_dir/$file && ! -L $model_dir/$file ]] ||
-                    fail "Different or incomplete model in $model_dir. Choose a new --model-dir."
-            done
-            url="https://github.com/labyla/hybrid-search/releases/download/model-$model/$model.tar.gz"
-            curl -fsSL --retry 3 "$url" -o "$work/model.tar.gz"
-            [[ $(sha256 "$work/model.tar.gz") == "$archive_sha" ]] || fail "Model archive SHA-256 mismatch."
-            tar -xzf "$work/model.tar.gz" -C "$work"
-            mkdir -p "$model_dir" "$install_dir/models/$model"
-            cp "$work/$model/"{manifest.json,NOTICE,LICENSE} "$install_dir/models/$model/"
-            cp "$work/$model/model/"{model_quantized.onnx,tokenizer.json} "$model_dir/"
-        fi
+    if [[ -n $model_volume ]]; then
+        prepare_model
     fi
 
     {
         printf '#!/usr/bin/env bash\n# HybridSearch Docker wrapper\n'
-        printf 'image=%q\nmodel_dir=%q\n' "$image" "$model_dir"
+        printf 'image=%q\nmodel_dir=%q\nmodel_volume=%q\n' "$image" "$model_dir" "$model_volume"
         cat <<'WRAPPER'
 set -euo pipefail
 unset CDPATH
@@ -153,9 +239,28 @@ if [[ $cwd == "$project/"* ]]; then
 fi
 mounts=(--mount "type=bind,src=$project,dst=$root,readonly"
         --mount "type=volume,src=hybridsearch-$id,dst=/state")
-if [[ -d $model_dir ]]; then
+if [[ ${1:-} == search || ${1:-} == search-batch ]]; then
+    previous=
+    mode=hybrid
+    for arg in "$@"; do
+        [[ $arg != -- ]] || break
+        if [[ $previous == --mode ]]; then
+            mode=$arg
+        elif [[ $arg == --mode=* ]]; then
+            mode=${arg#--mode=}
+        fi
+        previous=$arg
+    done
+    if [[ $mode == bm25 ]]; then
+        model_dir=
+        model_volume=
+    fi
+fi
+if [[ -n $model_dir && -d $model_dir ]]; then
     model_dir=$(cd -P -- "$model_dir" && pwd -P)
     mounts+=(--mount "type=bind,src=$model_dir,dst=/model,readonly")
+elif [[ -z $model_dir && -n $model_volume ]]; then
+    mounts+=(--mount "type=volume,src=$model_volume,dst=/model,volume-subpath=ready/model,readonly")
 fi
 exec docker run --rm -i --pull=never --init --network=none --read-only \
     --cap-drop=ALL --security-opt=no-new-privileges \
