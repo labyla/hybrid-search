@@ -63,7 +63,7 @@ jobs:
 
   publish-image:
     needs: assemble
-    if: github.event_name == 'push' && vars.HYBRIDSEARCH_PUBLISH_APP == 'true'
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: ubuntu-24.04
     permissions:
       packages: write
@@ -86,7 +86,7 @@ jobs:
 
   publish-release:
     needs: publish-image
-    if: github.event_name == 'push' && vars.HYBRIDSEARCH_PUBLISH_APP == 'true'
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: ubuntu-24.04
     permissions:
       contents: write

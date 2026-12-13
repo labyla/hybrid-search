@@ -196,31 +196,32 @@ validated independently against the historical macOS ARM64 baseline.
 
 ## Release validation and publication
 
-1. Update `pyproject.toml`, refresh `uv.lock` and write the matching changelog.
-   Validate the version using
-   `python3 packaging/artifacts.py check-tag --tag v0.1.3`.
-2. Run `packaging/docker/pipeline.sh <amd64|arm64> <output>` on each corresponding
-   native Docker engine. The pipeline builds the OCI archive with SPDX SBOM and
-   provenance, loads it, tests the installed image with the network disabled,
-   compares it against the pinned MemSearch, and retains its exact digest.
-   Its test inputs are acquired at build time or supplied locally using
-   `HS_MODEL_SOURCE` and `HS_UPSTREAM`.
-3. Verify that the default branch contains the HybridSearch **Application
-   release** workflow, then dispatch it on the candidate branch with the
-   intended version tag as input for a hosted dry run. The two native
-   Linux jobs and the macOS wheel job must pass. The workflow
-   collects the two checked OCI archives and assembles their original
-   manifests and attestations. It uploads checksummed artifacts for review.
-4. Following release authorization, arrange the repository's
-   `HYBRIDSEARCH_PUBLISH_APP=true` setting and push the matching version tag.
-   The tag workflow copies the checked manifests into GHCR, verifies the
-   registry digest, and publishes the GitHub release with the wheel and
-   checksums. The publication jobs never rebuild images.
+Pushing a release tag authorizes publication once all required checks pass.
+For a dry run, manually dispatch the corresponding workflow on the candidate
+ref with the proposed `tag` input. Manual runs only upload Actions artifacts.
+
+**Application.** Update `pyproject.toml`, refresh `uv.lock` and add a matching
+changelog entry. From the prepared commit, push the matching `vX.Y.Z` tag.
+For example, for version 0.1.4:
+
+```sh
+git tag v0.1.4
+git push origin v0.1.4
+```
+
+The workflow validates the version, tests the macOS wheel and both native
+Linux images, and assembles the checked manifests with SPDX SBOM and
+provenance. It copies those manifests to GHCR, verifies the registry digest,
+then publishes the wheel, digest, release notes and checksums on GitHub.
+
+**Model.** For a new model revision, push `model-bge-m3-int8-<revision>`
+using the full revision pinned in `packaging/model-manifest.json`. The
+independent workflow verifies the archive and checksums before publishing
+the model release on GitHub.
 
 For a local assembly dry run, place the two pipeline outputs under
 `<inputs>/amd64` and `<inputs>/arm64` and run
 `python3 packaging/docker/oci.py combine <inputs> <new-oci-directory>`.
 The local `HS_ALLOW_EMULATION=1` and `--allow-emulation` switches are for
 compatibility checks. The release workflow requires native receipts.
-The model workflow remains independent of application version tags.
 [Application release workflow](../.github/workflows/release.yml) · [Model release workflow](../.github/workflows/model-release.yml)

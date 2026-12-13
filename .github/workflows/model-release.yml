@@ -40,7 +40,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' && vars.HYBRIDSEARCH_PUBLISH_MODEL == 'true'
+    if: github.event_name == 'push' && !github.event.deleted
     runs-on: ubuntu-24.04
     permissions:
       contents: write
