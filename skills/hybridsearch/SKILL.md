@@ -19,11 +19,7 @@ is unavailable. Install software, download assets, or access the network
 only when necessary and authorized.
 
 Set `project` to the canonical host directory in scope. From the project root,
-use `project="$(pwd -P)"`. Check population only if the index state is unclear.
-
-```sh
-hybridsearch --project "$project" stats --json
-```
+use `project="$(pwd -P)"`.
 
 Keep the same global options before every command. With no `--project`,
 the nearest `.hybridsearch.toml` or `.git` marker selects the root, falling
@@ -33,17 +29,22 @@ with each hit.
 
 ## Choose a current index
 
-Reuse a known current index. When the index is missing, sources changed,
-or freshness matters and is unknown, run one incremental update.
+On 0.1.4 or newer, prefer this for a changing project after checking scope.
+It creates a missing index or refreshes it once before searching.
 
 ```sh
-hybridsearch --project "$project" index --json
+hybridsearch --project "$project" search "connection timeout" --refresh --json
 ```
 
-This scans all configured roots. Check scope before indexing. A successful
-update with zero new chunks can mean everything was already current.
-`stats` cannot establish freshness. Check the exit code and
-`status` before relying on coverage. For failures, follow **Recovery** below.
+Skip a separate status check before `--refresh`. Omit `--refresh` only when
+the index is known to be current and files have stayed unchanged.
+For diagnosis alone, run `hybridsearch --project "$project" status --json`.
+Read `data.state` for `fresh`, `stale`, `missing`, `incompatible` or `unknown`.
+Only `fresh` confirms coverage at check time. `stats` reports population.
+
+Use `hybridsearch --project "$project" index --json` to update without
+searching, or before plain search on 0.1.3 when freshness is uncertain.
+Check the exit code and envelope status before using results.
 
 ## Retrieve candidates
 
@@ -56,17 +57,13 @@ and add the behavior or symptom. Split unrelated intents into separate queries.
 | `bm25` | Ranked keyword matches on an existing index, even without weights | `statement_timeout` |
 | `dense` | Paraphrases or different terminology | `why does opening a database connection take too long?` |
 
-```sh
-hybridsearch --project "$project" search "connection timeout" --mode hybrid --top-k 3 --json
-```
-
 For several queries on the same project and mode, use one short batch to
-reuse the model and database. Send a UTF-8 JSON array of nonblank strings
+refresh once and reuse the model and database. Send a UTF-8 JSON array of nonblank strings
 via stdin. Serialize dynamic queries with a JSON encoder.
 
 ```sh
 printf '%s\n' '["connection timeout","retry after disconnect"]' |
-  hybridsearch --project "$project" search-batch --input - --mode hybrid --top-k 3 --json
+  hybridsearch --project "$project" search-batch --input - --refresh --mode hybrid --top-k 3 --json
 ```
 
 Parse stdout as one JSON object (`schema_version: 1`). Keep stderr separate.
@@ -103,13 +100,14 @@ support the answer, or state the remaining gap.
 |---|---|
 | 1 | Check stderr for missing weights, unreadable sources or storage errors. |
 | 2 | Check the failing command's `--help` and project configuration. |
-| 3 | Read the partial report's `data.failed_files` and `data.cleanup_skipped_roots`. Report incomplete coverage and retry after correcting the cause. |
+| 3 | Refresh failed. Read stderr. For status or indexing, inspect `data.failed_files` and `data.cleanup_skipped_roots`. Fix incomplete coverage before retrying. |
 | 4 | Verify the project and index path. Run `index` if missing. For an incompatible index, explain why a rebuild is needed and check authorization first. |
 | 5 | A batch, session or other operation holds the exclusive lock. Wait for it to finish, retry once, then report persistent contention. |
 
 If Docker fails before the CLI starts, inspect stderr for engine or mount
-errors. For a missing model volume, try `--mode bm25` on an existing index
-when keyword search meets the request.
+errors. BM25 can search a current index without weights. Creating an
+index or embedding new chunks still needs the model. Never drop
+`--refresh` to hide a failed update.
 
 Preserve the index during troubleshooting. Reset or delete it only when
 necessary and explicitly authorized.

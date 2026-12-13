@@ -38,13 +38,15 @@ flowchart TD
     Start["Index paths or rebuild roots"] --> Lock["Acquire project lock"]
     Lock --> Plan["Read manifest and verify the configured model"]
     Plan --> Scan["Walk selected paths and apply file policy"]
-    Scan --> Chunk["Read text and calculate chunks and IDs"]
+    Scan --> Chunk["Read once, hash source bytes and calculate chunks and IDs"]
     Chunk --> Compare["Compare with existing IDs for the source"]
-    Compare --> Embed["Embed new or forced chunks in batches"]
+    Compare -->|New or forced| Embed["Embed chunks in batches"]
+    Compare -->|No new chunks| Stale
     Embed --> Upsert["Write successfully embedded batches"]
     Upsert --> Stale["Delete stale chunk IDs for the source"]
     Stale --> Reconcile["Reconcile deleted sources under fully scanned roots"]
-    Reconcile --> New{"New or replacement generation?"}
+    Reconcile --> Hashes["Atomically save changed source hashes for this generation"]
+    Hashes --> New{"New or replacement generation?"}
     New -->|"No"| Report["Return report and unlock"]
     New -->|"Yes"| Verify["Reopen database and verify row count"]
     Verify --> Publish["Publish current.json with atomic replacement"]
@@ -53,11 +55,36 @@ flowchart TD
 
 Markdown retains its indexed content for BM25. Its HTML comments are removed from text supplied to the embedder. A partial rebuild leaves the previous generation active. Incremental indexing can report per-file failures, and deleted-source cleanup is limited to fully examined selections. A successful rebuild may temporarily use disk space for both generations.
 
+## Freshness
+
+The scanner applies the same roots, include and exclude patterns, ignore files
+and protections for `status`, `index` and refresh. Each operation reads eligible
+files, including untracked files. A matching size and timestamp cannot prove
+that a file is unchanged. SHA-256 covers the original bytes, including text
+that produces no chunks. The engine also checks actual stored chunk IDs so
+an interrupted write can be reconciled on the next pass.
+
+Each generation can have an `index-<id>.sources.json` map alongside its database.
+Schema-1 indexes from 0.1.3 have only chunk IDs. Until the first update records
+hashes, differences that left those IDs unchanged cannot be reconstructed,
+and files with no stored chunks appear new. Without saved hashes, matching chunk IDs alone yield `unknown`.
+Reading status never backfills hashes. An update reuses matching chunks and preserves the active generation.
+
+The lock serializes index operations. It cannot freeze the source tree.
+The scanner checks file identity, size and change time around processing.
+Detected races or read failures make the check incomplete. Edits after a
+file's last check can still require another refresh.
+
 ## Search
 
 ```mermaid
 flowchart LR
-    Query["Validated query and mode"] --> Mode{"Mode"}
+    Query["Validated query or batch"] --> Lock["Acquire project lock"]
+    Lock --> Refresh{"Refresh requested?"}
+    Refresh -->|Yes| Update["Check compatibility and run one incremental pass"]
+    Update -->|Failed or incomplete| Error["Release lock without results"]
+    Update -->|Success| Mode{"Mode per query"}
+    Refresh -->|No| Mode
     Mode -->|"BM25"| Keyword["BM25 search over content"]
     Mode -->|"Dense or hybrid"| Model["Check model identity and dimension"]
     Model --> Vector["Create query embedding"]
@@ -84,12 +111,21 @@ sequenceDiagram
     alt Another operation holds the lock
         Index-->>Caller: IndexBusyError, CLI code 5
     else Session owns the lock
+        opt Refresh requested
+            Session->>Index: Check settings and scan once for the session
+            Session->>Lite: Update changed chunks or build and verify a missing index
+            break Refresh failed
+                Session->>Lite: Close any open connection
+                Session->>Index: Release lock
+                Session-->>Caller: Error without search results
+            end
+        end
         loop Each sequential query
             Caller->>Session: search
             opt Dense or hybrid
                 Session->>Session: Check cached or newly loaded model
             end
-            opt First valid query
+            opt Connection not open yet
                 Session->>Lite: Open database and load collection
             end
             Session->>Lite: Execute selected search
@@ -103,4 +139,4 @@ sequenceDiagram
     end
 ```
 
-An explicit session fixes the active generation at entry and opens the store on its first valid query. It holds the lock until exit. A batch uses one session, and a single search uses a session scoped to that call. The engine can keep an ONNX model cached after the database is closed. [Python API](python-api.md)
+An ordinary session opens the store on its first valid query. Refresh opens it at entry and retains the connection for the queries. A newly built database is reopened for the row-count check and that verified connection is reused. A batch uses one session, and a single search uses a session scoped to that call. The engine can keep an ONNX model cached after the database is closed. [Python API](python-api.md)

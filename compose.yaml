@@ -1,6 +1,6 @@
 services:
   hybridsearch:
-    image: ${HS_IMAGE:-ghcr.io/labyla/hybrid-search:0.1.3}
+    image: ${HS_IMAGE:-ghcr.io/labyla/hybrid-search:0.1.4}
     pull_policy: never
     init: true
     read_only: true

@@ -167,10 +167,10 @@ async def test_index_with_report_captures_file_failures(tmp_path: Path) -> None:
     ms, store = HybridSearch(tmp_path), InMemoryStore()
     original_index_file = ms._index_file
 
-    async def fail_bad_file(store, embedder, path, *, force=False):
-        if path == bad:
+    async def fail_bad_file(store, embedder, delta):
+        if delta.path == bad:
             raise RuntimeError("embedding provider failed")
-        return await original_index_file(store, embedder, path, force=force)
+        return await original_index_file(store, embedder, delta)
 
     ms._index_file = fail_bad_file
 

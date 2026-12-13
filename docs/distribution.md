@@ -18,8 +18,15 @@ curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.s
 
 The installer pins version 0.1.3 by digest. The Bash command stores the
 image reference and model mount settings. Use `--no-model` for a wrapper
-without a default model mount, or `--help` for all options. BM25 searches
+without a default model mount, or `--help` for all options. Plain BM25 searches
 use an existing index without mounting weights.
+
+For 0.1.4, use `--version 0.1.4` once the release is available. The installer
+reads the release's `IMAGE_DIGEST` and pulls by digest. Existing project and
+model volumes keep their names. The wrapper runs `status` without creating
+a missing index volume. A search with `--refresh` runs in one offline
+container and mounts the configured model read-only if available, including
+for BM25 since new chunks may need embeddings.
 
 The wrapper uses the nearest ancestor (including the current directory)
 containing a `.git` file or directory or a `.hybridsearch.toml` file.
@@ -113,7 +120,7 @@ commands below use the published image directly. First prepare the
 [shared model volume](#model-volumes) with the installer.
 
 ```sh
-export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.1.3
+export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.1.4
 export HS_PROJECT_DIR="$(cd /path/to/your/worktree && pwd -P)"
 export HS_PROJECT_ID="$(python3 packaging/docker/project-id.py "$HS_PROJECT_DIR")"
 export HS_MODEL_VOLUME=hybridsearch-model-bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822
@@ -243,10 +250,10 @@ then transfer it along with the application wheel.
 
 ```sh
 python3.13 -m venv .venv
-.venv/bin/python -m pip install ./hybridsearch-0.1.3-py3-none-any.whl
+.venv/bin/python -m pip install ./hybridsearch-0.1.4-py3-none-any.whl
 # Offline equivalent after preparing and copying the wheelhouse:
 .venv/bin/python -m pip install --no-index --find-links ./wheelhouse \
-  ./hybridsearch-0.1.3-py3-none-any.whl
+  ./hybridsearch-0.1.4-py3-none-any.whl
 export HYBRIDSEARCH_MODEL_DIR=/absolute/path/to/extracted/model
 .venv/bin/hybridsearch --project /path/to/your/worktree index --json
 ```

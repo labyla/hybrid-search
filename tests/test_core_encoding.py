@@ -49,7 +49,8 @@ async def test_index_file_replaces_invalid_utf8_bytes(tmp_path: Path) -> None:
     note.write_bytes(b"# Bad UTF-8\n\nThis line has an invalid byte: \xff.\n")
     ms, store = HybridSearch(tmp_path), RecordingStore()
 
-    indexed = await ms._index_file(store, FakeEmbedder(), note)
+    delta = ms._file_delta(store, note, FakeEmbedder().model_name)
+    indexed = await ms._index_file(store, FakeEmbedder(), delta)
 
     assert indexed == 1
     assert store.records[0]["content"] == "# Bad UTF-8\n\nThis line has an invalid byte: \ufffd."

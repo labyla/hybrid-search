@@ -22,9 +22,9 @@ from .chunker import (
 from .config import settings_for
 from .embeddings import OnnxEmbedding
 from .index_report import IndexFailure, IndexReport, format_error
-from .io import BinarySourceError, read_utf8_text_replace
+from .io import BinarySourceError, read_source, read_utf8_text_replace
 from .project import IndexBusyError, IndexMetadata, IndexUnavailableError, ProjectIndex
-from .scanner import scan_paths, source_in_scope
+from .scanner import ScanReport, scan_paths, source_in_scope
 from .store import CollectionNotFoundError, MilvusStore, SearchHit
 
 SearchMode = Literal["hybrid", "dense", "bm25"]
@@ -50,6 +50,32 @@ class IndexStats:
     indexed_sources: int
 
 
+@dataclass(frozen=True)
+class IndexStatus:
+    state: Literal["fresh", "stale", "missing", "incompatible", "unknown"]
+    added: tuple[str, ...] = ()
+    modified: tuple[str, ...] = ()
+    deleted: tuple[str, ...] = ()
+    unchanged: tuple[str, ...] = ()
+    failed_files: tuple[IndexFailure, ...] = ()
+    cleanup_skipped_roots: tuple[str, ...] = ()
+    reason: str = ""
+    indexing_changed: bool | None = None
+
+
+class RefreshError(RuntimeError):
+    """The index could not be fully refreshed. No search was executed."""
+
+
+@dataclass(frozen=True)
+class _FileDelta:
+    path: Path
+    digest: str | None
+    new_chunks: list[Chunk]
+    stale_ids: set[str]
+    existed: bool
+
+
 class HybridSearch:
     """Index and search files in an isolated local project."""
 
@@ -61,18 +87,19 @@ class HybridSearch:
         model_dir: str | Path | None = None,
         roots: Sequence[str | Path] | None = None,
     ) -> None:
+        self._roots = tuple(roots) if roots is not None else None
         self.settings = settings_for(
             project_dir,
             index_path=index_path,
             model_dir=model_dir,
-            roots=tuple(roots) if roots is not None else None,
+            roots=self._roots,
         )
         self._index = ProjectIndex(self.settings)
         self._embedder: OnnxEmbedding | None = None
         self._asset_stats: tuple | None = None
         self._model_digest = ""
 
-    def _model(self) -> tuple[OnnxEmbedding, str]:
+    def _asset_digest(self) -> str:
         cfg = self.settings
         directory = cfg.model_dir
         if directory is None:
@@ -87,7 +114,7 @@ class HybridSearch:
         stats = tuple((path, path.stat()) for path in files)
         # Compare modification metadata, excluding atime which changes when files are read.
         fingerprint = tuple((path, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns) for path, stat in stats)
-        if self._embedder is None or self._asset_stats != fingerprint:
+        if self._asset_stats != fingerprint:
             digest = hashlib.sha256()
             digest.update(cfg.model_file.encode() + b"\0")
             for path in files:
@@ -97,15 +124,22 @@ class HybridSearch:
                     for block in iter(lambda: stream.read(1024 * 1024), b""):
                         file_digest.update(block)
                 digest.update(file_digest.digest())
+            self._embedder = None
+            self._asset_stats = fingerprint
+            self._model_digest = digest.hexdigest()
+        return self._model_digest
+
+    def _model(self) -> tuple[OnnxEmbedding, str]:
+        digest = self._asset_digest()
+        cfg = self.settings
+        if self._embedder is None:
             self._embedder = OnnxEmbedding(
-                directory,
+                cfg.model_dir,
                 model_file=cfg.model_file,
                 model_id=cfg.model_id,
                 batch_size=cfg.batch_size,
             )
-            self._asset_stats = fingerprint
-            self._model_digest = digest.hexdigest()
-        return self._embedder, self._model_digest
+        return self._embedder, digest
 
     def _check_model(self, metadata: IndexMetadata, embedder: OnnxEmbedding, digest: str) -> None:
         if (metadata.model_id, metadata.model_digest, metadata.dimension) != (
@@ -132,6 +166,99 @@ class HybridSearch:
                 raise IndexUnavailableError(str(exc)) from exc
             yield store
 
+    def _check_settings(self, metadata: IndexMetadata) -> None:
+        if metadata.indexing != self._index.indexing_settings():
+            raise IndexUnavailableError("Indexing settings differ from this index. Run 'hybridsearch rebuild'.")
+        if metadata.model_id != self.settings.model_id:
+            raise IndexUnavailableError("The configured model ID differs from this index.")
+
+    def _check_assets(self, metadata: IndexMetadata) -> None:
+        # BM25 and diagnostics also work with the model unmounted.
+        directory = self.settings.model_dir
+        if directory is None or not (directory / self.settings.model_file).is_file():
+            return
+        if self._asset_digest() != metadata.model_digest:
+            raise IndexUnavailableError("The embedding model differs from this index. Run 'hybridsearch rebuild'.")
+
+    def _rules_changed(self) -> bool:
+        # A long-lived engine owns a fixed set of roots and indexing settings.
+        current = settings_for(self.settings.project_dir, roots=self._roots)
+        if (current.model_id, current.model_file) != (self.settings.model_id, self.settings.model_file):
+            raise IndexUnavailableError("Embedding settings changed. Reopen HybridSearch.")
+        return ProjectIndex(current).indexing_settings() != self._index.indexing_settings()
+
+    def status(self) -> IndexStatus:
+        """Compare current sources to the selected generation without loading ONNX."""
+        indexing_changed = None
+        try:
+            if not self._index.has_state():
+                return IndexStatus("missing")
+            with self._index.locked():
+                metadata = self._index.load()
+                if metadata is None:
+                    return IndexStatus("missing")
+                if self._rules_changed():
+                    return IndexStatus(
+                        "incompatible", reason="Indexing settings changed. Reopen HybridSearch.", indexing_changed=True
+                    )
+                indexing_changed = metadata.indexing != self._index.indexing_settings()
+                self._check_settings(metadata)
+                self._check_assets(metadata)
+                with self._open_store(metadata) as store:
+                    return self._status(store, metadata)
+        except IndexBusyError:
+            raise
+        except IndexUnavailableError as exc:
+            return IndexStatus("incompatible", reason=str(exc), indexing_changed=indexing_changed)
+        except Exception as exc:
+            return IndexStatus("unknown", reason=format_error(exc), indexing_changed=indexing_changed)
+
+    def _status(self, store: MilvusStore, metadata: IndexMetadata) -> IndexStatus:
+        scan = self._scan(self.settings.roots)
+        hashes = self._index.source_hashes(metadata)
+        failures = list(scan.failed_files)
+        added, modified, unchanged = [], [], []
+        unverified = not self._index.source_file(metadata).is_file()
+        deleted = self._deleted(store, scan, hashes)
+        for item in scan.files:
+            source = str(item.path)
+            try:
+                delta = self._file_delta(store, item.path, metadata.model_id)
+                item.check_unchanged()
+            except Exception as exc:
+                failures.append(IndexFailure(source, format_error(exc)))
+                continue
+            known = source in hashes or delta.existed
+            if delta.digest is None:
+                if known:
+                    deleted.add(source)
+            elif not known:
+                added.append(source)
+            elif delta.new_chunks or delta.stale_ids or (source in hashes and hashes[source] != delta.digest):
+                modified.append(source)
+            elif source not in hashes:
+                unverified = True
+            else:
+                unchanged.append(source)
+        state = "stale" if added or modified or deleted else "fresh"
+        reason = ""
+        if unverified and state == "fresh":
+            state = "unknown"
+            reason = "Missing source hashes. Run index or search with --refresh to establish freshness."
+        if failures or scan.cleanup_skipped_roots:
+            state = "unknown"
+        return IndexStatus(
+            state,
+            tuple(added),
+            tuple(modified),
+            tuple(sorted(deleted)),
+            tuple(unchanged),
+            tuple(failures),
+            scan.cleanup_skipped_roots,
+            reason=reason,
+            indexing_changed=False,
+        )
+
     async def index(self, paths: Sequence[str | Path] | None = None, *, force: bool = False) -> IndexReport:
         """Index all configured roots or the selected subset."""
         if paths is not None and not paths:
@@ -143,13 +270,13 @@ class HybridSearch:
         )
         with self._index.locked(write=True):
             metadata = self._index.load()
-            if metadata is not None and metadata.indexing != self._index.indexing_settings():
-                raise IndexUnavailableError("Indexing settings differ from this index. Run 'hybridsearch rebuild'.")
+            if metadata is not None:
+                self._check_settings(metadata)
             embedder, digest = self._model()
             if metadata is not None:
                 self._check_model(metadata, embedder, digest)
                 with self._open_store(metadata) as store:
-                    return await self._index_paths(store, embedder, selection, force=force)
+                    return await self._index_paths(store, embedder, selection, metadata=metadata, force=force)
             return await self._build(embedder, digest, selection)
 
     async def rebuild(self) -> IndexReport:
@@ -167,36 +294,36 @@ class HybridSearch:
         *,
         previous: IndexMetadata | None = None,
         require_full: bool = False,
+        session: SearchSession | None = None,
     ) -> IndexReport:
-        metadata = self._index.new_metadata(digest, embedder.dimension)
+        metadata = session._metadata if session else self._index.new_metadata(digest, embedder.dimension)
         published = False
         try:
             with self._open_store(metadata, create=True) as store:
-                report = await self._index_paths(store, embedder, selection)
-            if require_full and report.failed_files:
+                report = await self._index_paths(store, embedder, selection, metadata=metadata)
+            if require_full and (report.failed_files or report.cleanup_skipped_roots):
                 return replace(report, published=False)
-            with self._open_store(metadata) as store:
+            with ExitStack() as checks:
+                store = checks.enter_context(self._open_store(metadata))
                 if store.count() != report.indexed_chunks:
                     raise RuntimeError("The new Milvus Lite index failed its row count check.")
+                if session is not None:
+                    session._resources.enter_context(checks.pop_all())
+                    session._store = store
             durable = self._index.publish(metadata)
             published = True
         finally:
             if not published:
+                if session is not None:
+                    session._resources.close()
                 self._index.discard(metadata)
         if previous is not None and durable:
             self._index.discard(previous)
         return replace(report, published=True) if require_full else report
 
-    async def _index_paths(
-        self,
-        store: MilvusStore,
-        embedder: OnnxEmbedding,
-        selection: tuple[Path, ...],
-        *,
-        force: bool = False,
-    ) -> IndexReport:
+    def _scan(self, selection: tuple[Path, ...]) -> ScanReport:
         cfg = self.settings
-        scan = scan_paths(
+        return scan_paths(
             selection,
             allowed_roots=cfg.roots,
             protected=self._protected_paths(),
@@ -205,23 +332,65 @@ class HybridSearch:
             exclude=cfg.exclude,
             ignore_files=cfg.ignore_files,
         )
-        total = 0
-        indexed_files = 0
-        failures = list(scan.failed_files)
+
+    @staticmethod
+    def _deleted(store: MilvusStore, scan: ScanReport, hashes: dict[str, str]) -> set[str]:
+        if not scan.cleanup_roots:
+            return set()
         active = {str(item.path) for item in scan.files}
+        return {
+            source
+            for source in (store.indexed_sources() | hashes.keys()) - active
+            if any(Path(source).is_relative_to(root) for root in scan.cleanup_roots)
+        }
+
+    async def _index_paths(
+        self,
+        store: MilvusStore,
+        embedder: OnnxEmbedding | None,
+        selection: tuple[Path, ...],
+        *,
+        metadata: IndexMetadata | None = None,
+        force: bool = False,
+    ) -> IndexReport:
+        scan = self._scan(selection)
+        hashes = self._index.source_hashes(metadata) if metadata else {}
+        updated = hashes.copy()
+        failures = list(scan.failed_files)
+        total = indexed_files = 0
+        model = embedder.model_name if embedder else self.settings.model_id
         for item in scan.files:
+            source = str(item.path)
             try:
-                total += await self._index_file(store, embedder, item.path, force=force)
-                indexed_files += 1
-            except Exception as exc:  # noqa: PERF203 - continue independently for each source
-                failures.append(IndexFailure(str(item.path), format_error(exc)))
-        if scan.cleanup_roots:
-            for source in store.indexed_sources() - active:
-                if any(Path(source).is_relative_to(root) for root in scan.cleanup_roots):
+                delta = self._file_delta(store, item.path, model, force=force)
+                if delta.new_chunks and embedder is None:
+                    assert metadata is not None
                     try:
-                        store.delete_by_source(source)
-                    except Exception as exc:
-                        failures.append(IndexFailure(source, format_error(exc)))
+                        embedder, digest = self._model()
+                    except FileNotFoundError as exc:
+                        raise RefreshError(f"Refreshing new chunks requires the local embedding model. {exc}") from exc
+                    self._check_model(metadata, embedder, digest)
+                item.check_unchanged()
+                total += await self._index_file(store, embedder, delta)
+                if delta.new_chunks:
+                    item.check_unchanged()
+                if delta.digest is None:
+                    updated.pop(source, None)
+                else:
+                    updated[source] = delta.digest
+                indexed_files += 1
+            except (IndexUnavailableError, RefreshError):
+                raise
+            except Exception as exc:
+                failures.append(IndexFailure(source, format_error(exc)))
+        for source in self._deleted(store, scan, hashes):
+            try:
+                store.delete_by_source(source)
+                updated.pop(source, None)
+            except Exception as exc:  # noqa: PERF203
+                failures.append(IndexFailure(source, format_error(exc)))
+        if metadata and (updated != hashes or not self._index.source_file(metadata).exists()):
+            self._index.save_sources(metadata, updated)
         return IndexReport(total, len(scan.files), indexed_files, tuple(failures), scan.cleanup_skipped_roots)
 
     def _chunks(self, path: Path, text: str, *, chunk_settings: dict | None = None) -> list[Chunk]:
@@ -234,22 +403,24 @@ class HybridSearch:
             overlap_lines=settings["overlap_lines"],
         )
 
-    async def _index_file(self, store: MilvusStore, embedder: OnnxEmbedding, path: Path, *, force: bool = False) -> int:
-        source = str(path)
-        # Use the canonical path validated by the scanner. The reader rejects replaced symlinks.
+    def _file_delta(self, store: MilvusStore, path: Path, model: str, *, force: bool = False) -> _FileDelta:
+        old_ids = store.hashes_by_source(str(path))
         try:
-            chunks = self._chunks(path, read_utf8_text_replace(path))
+            text, digest = read_source(path)
         except BinarySourceError:
-            store.delete_by_source(source)
-            return 0
-        model = embedder.model_name
+            return _FileDelta(path, None, [], old_ids, bool(old_ids))
+        chunks = self._chunks(path, text)
         by_id = {compute_chunk_id(c.source, c.start_line, c.end_line, c.content_hash, model): c for c in chunks}
-        old_ids = store.hashes_by_source(source)
         new_chunks = [chunk for key, chunk in by_id.items() if force or key not in old_ids]
-        indexed = await self._embed_and_store(store, embedder, new_chunks)
-        stale = old_ids - by_id.keys()
-        if stale:
-            store.delete_by_hashes(sorted(stale))
+        return _FileDelta(path, digest, new_chunks, old_ids - by_id.keys(), bool(old_ids))
+
+    async def _index_file(self, store: MilvusStore, embedder: OnnxEmbedding | None, delta: _FileDelta) -> int:
+        indexed = 0
+        if delta.new_chunks:
+            assert embedder is not None
+            indexed = await self._embed_and_store(store, embedder, delta.new_chunks)
+        if delta.stale_ids:
+            store.delete_by_hashes(sorted(delta.stale_ids))
         return indexed
 
     async def _embed_and_store(self, store: MilvusStore, embedder: OnnxEmbedding, chunks: list[Chunk]) -> int:
@@ -265,17 +436,43 @@ class HybridSearch:
             batches.append(_records_for_chunks(batch, embeddings, embedder.model_name))
         return sum(store.upsert(batch) for batch in batches)
 
-    async def search(self, query: str, *, mode: SearchMode = "hybrid", top_k: int = 10) -> list[SearchHit]:
+    async def search(
+        self, query: str, *, mode: SearchMode = "hybrid", top_k: int = 10, refresh: bool = False
+    ) -> list[SearchHit]:
         """Search with hybrid, dense or BM25 retrieval."""
         _validate_search(query, mode, top_k)
-        async with self.search_session() as session:
+        async with self.search_session(refresh=refresh) as session:
             return await session._search(query, mode, top_k)
 
+    async def _refreshed_session(self, resources: ExitStack) -> SearchSession:
+        """Refresh under the caller's lock and keep the checked database open."""
+        if self._rules_changed():
+            raise IndexUnavailableError("Indexing settings changed. Reopen HybridSearch.")
+        metadata = self._index.load()
+        if metadata is None:
+            embedder, digest = self._model()
+            metadata = self._index.new_metadata(digest, embedder.dimension)
+            session = SearchSession(self, metadata, resources)
+            report = await self._build(embedder, digest, self.settings.roots, require_full=True, session=session)
+        else:
+            self._check_settings(metadata)
+            self._check_assets(metadata)
+            session = SearchSession(self, metadata, resources)
+            session._store = resources.enter_context(self._open_store(metadata))
+            report = await self._index_paths(session._store, None, self.settings.roots, metadata=metadata)
+        if report.failed_files or report.cleanup_skipped_roots:
+            errors = [f"{f.path}: {f.error}" for f in report.failed_files]
+            raise RefreshError("Incomplete index refresh: " + "; ".join(errors or report.cleanup_skipped_roots))
+        return session
+
     @asynccontextmanager
-    async def search_session(self) -> AsyncIterator[SearchSession]:
+    async def search_session(self, *, refresh: bool = False) -> AsyncIterator[SearchSession]:
         """Hold one index generation for a short series of sequential searches."""
-        with self._index.locked(), ExitStack() as resources:
-            session = SearchSession(self, self._index.require(), resources)
+        with self._index.locked(write=refresh), ExitStack() as resources:
+            if refresh:
+                session = await self._refreshed_session(resources)
+            else:
+                session = SearchSession(self, self._index.require(), resources)
             try:
                 yield session
             finally:

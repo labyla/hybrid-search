@@ -20,6 +20,13 @@ class ScannedFile:
     path: Path
     mtime: float
     size: int
+    ctime_ns: int
+    inode: int
+
+    def check_unchanged(self) -> None:
+        current = self.path.lstat()
+        if (current.st_ino, current.st_ctime_ns, current.st_size) != (self.inode, self.ctime_ns, self.size):
+            raise OSError(f"Source changed during indexing: {self.path}")
 
 
 @dataclass(frozen=True)
@@ -104,7 +111,7 @@ def scan_paths(
             return
         stat = canonical.stat()
         if S_ISREG(stat.st_mode):
-            files[canonical] = ScannedFile(canonical, stat.st_mtime, stat.st_size)
+            files[canonical] = ScannedFile(canonical, stat.st_mtime, stat.st_size, stat.st_ctime_ns, stat.st_ino)
 
     def walk_error(exc: OSError) -> None:
         failed(Path(exc.filename or root), exc)

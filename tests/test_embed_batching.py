@@ -213,10 +213,10 @@ async def test_index_continues_after_file_failure(tmp_path: Path):
     ms = HybridSearch(tmp_path)
     original_index_file = ms._index_file
 
-    async def fail_one_file(store, embedder, path, *, force=False):
-        if "bbb_bad" in str(path):
+    async def fail_one_file(store, embedder, delta):
+        if "bbb_bad" in str(delta.path):
             raise RuntimeError("Simulated embedding failure")
-        return await original_index_file(store, embedder, path, force=force)
+        return await original_index_file(store, embedder, delta)
 
     ms._index_file = fail_one_file
     with MilvusStore(uri=str(tmp_path / "test.db"), dimension=fake.dimension, _create_if_missing=True) as store:

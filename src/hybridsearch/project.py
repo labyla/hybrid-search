@@ -46,6 +46,17 @@ class ProjectIndex:
         self.settings = settings
         self.path = settings.index_path
         self.current = self.path / "current.json"
+        self.lock_path = self.path / ".lock"
+
+    def has_state(self) -> bool:
+        """Avoid creating a lock in empty storage, but respect a first build in progress."""
+        for path in (self.current, self.lock_path):
+            try:
+                path.lstat()
+            except FileNotFoundError:
+                continue
+            return True
+        return False
 
     @contextmanager
     def locked(self, *, write: bool = False) -> Iterator[None]:
@@ -54,7 +65,7 @@ class ProjectIndex:
         elif not self.path.is_dir():
             raise IndexUnavailableError(f"Index does not exist at {self.path}. Run 'hybridsearch index'.")
         try:
-            with FileLock(self.path / ".lock", timeout=0):
+            with FileLock(self.lock_path, timeout=0):
                 yield
         except Timeout as exc:
             raise IndexBusyError(f"Index is busy: {self.path}. Retry when the other operation finishes.") from exc
@@ -117,13 +128,38 @@ class ProjectIndex:
     def publish(self, metadata: IndexMetadata) -> bool:
         with (self.path / metadata.database).open("rb") as database:
             os.fsync(database.fileno())
+        return self._write_json(self.current, asdict(metadata))
+
+    def source_file(self, metadata: IndexMetadata) -> Path:
+        return (self.path / metadata.database).with_suffix(".sources.json")
+
+    def source_hashes(self, metadata: IndexMetadata) -> dict[str, str]:
+        path = self.source_file(metadata)
+        if path.is_symlink():
+            raise OSError("Source fingerprints must be a regular file.")
+        try:
+            values = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}  # 0.1.3 records only chunk IDs in Milvus.
+        except ValueError as exc:
+            raise OSError("Invalid source fingerprints.") from exc
+        if not isinstance(values, dict) or not all(
+            isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in values.values()
+        ):
+            raise OSError("Invalid source fingerprints.")
+        return values
+
+    def save_sources(self, metadata: IndexMetadata, hashes: dict[str, str]) -> None:
+        self._write_json(self.source_file(metadata), hashes)
+
+    def _write_json(self, target: Path, data: dict) -> bool:
         fd, scratch = tempfile.mkstemp(prefix=".current-", dir=self.path)
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                json.dump(asdict(metadata), stream, sort_keys=True)
+                json.dump(data, stream, sort_keys=True)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(scratch, self.current)
+            os.replace(scratch, target)
         finally:
             Path(scratch).unlink(missing_ok=True)
         return self.sync_directory()
@@ -143,3 +179,4 @@ class ProjectIndex:
         # A failed cleanup leaves an unreferenced derived file; it cannot change the active index.
         with suppress(OSError):
             (self.path / metadata.database).unlink(missing_ok=True)
+            self.source_file(metadata).unlink(missing_ok=True)

@@ -147,6 +147,11 @@ install_hybridsearch() {
 
     case "$version" in
         0.1.3) digest=sha256:f623bf2d860d87f54560a4b2790f1ffd05609a6b863b0063fe2d87fc93e59076 ;;
+        0.1.4)
+            digest=$(curl -fsSL "https://github.com/labyla/hybrid-search/releases/download/v$version/IMAGE_DIGEST") ||
+                fail "The release digest for $version is unavailable."
+            [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Invalid release digest for $version."
+            ;;
         *) fail "No pinned image for version $version" ;;
     esac
     image="ghcr.io/labyla/hybrid-search@$digest"
@@ -237,13 +242,22 @@ workdir=$root
 if [[ $cwd == "$project/"* ]]; then
     workdir="$root${cwd#"$project"}"
 fi
-mounts=(--mount "type=bind,src=$project,dst=$root,readonly"
-        --mount "type=volume,src=hybridsearch-$id,dst=/state")
+mounts=(--mount "type=bind,src=$project,dst=$root,readonly")
+index_volume="hybridsearch-$id"
+# Docker creates a missing named volume on mount, even for read-only commands.
+if [[ ${1:-} == status ]]; then
+    index_volume=$(docker volume ls -q --filter "name=^$index_volume$")
+fi
+if [[ -n $index_volume ]]; then
+    mounts+=(--mount "type=volume,src=$index_volume,dst=/state")
+fi
+refresh=no
 if [[ ${1:-} == search || ${1:-} == search-batch ]]; then
     previous=
     mode=hybrid
     for arg in "$@"; do
         [[ $arg != -- ]] || break
+        if [[ $arg == --refresh ]]; then refresh=yes; fi
         if [[ $previous == --mode ]]; then
             mode=$arg
         elif [[ $arg == --mode=* ]]; then
@@ -251,10 +265,13 @@ if [[ ${1:-} == search || ${1:-} == search-batch ]]; then
         fi
         previous=$arg
     done
-    if [[ $mode == bm25 ]]; then
+    if [[ $mode == bm25 && $refresh == no ]]; then
         model_dir=
         model_volume=
     fi
+fi
+if [[ -n $model_volume && ( ${1:-} == status || $refresh == yes ) ]]; then
+    model_volume=$(docker volume ls -q --filter "name=^$model_volume$")
 fi
 if [[ -n $model_dir && -d $model_dir ]]; then
     model_dir=$(cd -P -- "$model_dir" && pwd -P)

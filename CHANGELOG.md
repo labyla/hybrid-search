@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- Added `status` and Python `HybridSearch.status()` for read-only freshness diagnostics with per-file changes.
+- Added `--refresh` to `search` and `search-batch`, and `refresh=True` to Python searches and sessions. One scan and one lock cover the update and the entire query batch. Failed refreshes return no search results.
+- Kept 0.1.3 indexes usable. Matching chunk IDs without source hashes yield `unknown` until an update confirms freshness. Incremental updates record source SHA-256 values beside the selected database without changing the collection or ranking.
+- Updated the Docker wrapper and Agent Skill for changing projects and model-free BM25 queries on current indexes.
+
 ## 0.1.3
 
 - Added offline Docker distribution for Linux AMD64 and ARM64, with a persistent index volume per project or Git worktree and a read-only model mount.

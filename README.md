@@ -14,11 +14,13 @@ flowchart LR
     Wrapper -->|Run| Engine
     Files -->|Read-only| Engine
     subgraph Container["Offline container from the published image"]
-        Engine["HybridSearch"] --> ONNX["ONNX Runtime"]
+        Engine["HybridSearch"] -->|New chunks or query vectors| ONNX["ONNX Runtime"]
+        Engine -->|Check or refresh| Sources["Source hashes and chunk IDs"]
         Engine <-->|Unix socket| Lite["Milvus Lite"]
     end
     Model["Shared volume per model revision"] -->|Read-only| ONNX
     Lite <-->|Read-write| Volume["Index volume per worktree"]
+    Sources --> Volume
 ```
 
 [Architecture](docs/architecture.md) · [Build from source for development](docs/distribution.md#build-from-source-developers)
@@ -50,8 +52,24 @@ hybridsearch index
 hybridsearch search "connection timeout"
 ```
 
-Each command runs offline. Each project or Git worktree has its own Docker
-volume. Run `hybridsearch index` again after editing files.
+Each command runs offline. Each project or Git worktree has its own index
+volume. On 0.1.3, rerun `hybridsearch index` after edits.
+
+### Freshness checks (0.1.4)
+
+The following commands require 0.1.4. Until release, use a
+[development build](docs/distribution.md#build-from-source-developers).
+
+```sh
+hybridsearch search "connection timeout" --refresh --json
+hybridsearch search-batch --input queries.json --refresh
+hybridsearch status --json
+```
+
+Use `--refresh` on changing projects. It creates a missing index or updates
+changed chunks once before searching. Use plain `search` to query an existing
+index without scanning. Run `status` for diagnosis alone, or `index` to
+update without searching. No separate check is needed before `--refresh`.
 
 [Installer options and path mapping](docs/distribution.md#bash-installer) · [CLI reference](docs/cli.md) · [Direct Docker and Compose](docs/distribution.md#run-with-docker)
 
