@@ -13,16 +13,15 @@ For a custom installation, pass options after `bash -s --`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.sh |
-  bash -s -- --version 0.1.3 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
+  bash -s -- --version 0.1.4 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
 ```
 
-The installer pins version 0.1.3 by digest. The Bash command stores the
+The installer pins version 0.1.4 by digest. The Bash command stores the
 image reference and model mount settings. Use `--no-model` for a wrapper
 without a default model mount, or `--help` for all options. Plain BM25 searches
 use an existing index without mounting weights.
 
-For 0.1.4, use `--version 0.1.4` once the release is available. The installer
-reads the release's `IMAGE_DIGEST` and pulls by digest. Existing project and
+Existing project and
 model volumes keep their names. The wrapper runs `status` without creating
 a missing index volume. A search with `--refresh` runs in one offline
 container and mounts the configured model read-only if available, including

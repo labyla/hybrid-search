@@ -28,7 +28,7 @@ flowchart LR
 ## Installation
 
 Use Bash on Linux, macOS or Windows via WSL2 with a running Docker engine.
-The installer pulls the pinned HybridSearch 0.1.3 image and prepares one
+The installer pulls the pinned HybridSearch 0.1.4 image and prepares one
 shared Docker volume per BGE-M3 INT8 revision. Docker must support volume
 subpaths. Installation requires no host Python, Compose or sudo.
 
@@ -53,12 +53,9 @@ hybridsearch search "connection timeout"
 ```
 
 Each command runs offline. Each project or Git worktree has its own index
-volume. On 0.1.3, rerun `hybridsearch index` after edits.
+volume.
 
-### Freshness checks (0.1.4)
-
-The following commands require 0.1.4. Until release, use a
-[development build](docs/distribution.md#build-from-source-developers).
+### Freshness checks
 
 ```sh
 hybridsearch search "connection timeout" --refresh --json
