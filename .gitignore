@@ -32,3 +32,6 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local site traces and human evaluations
+/evaluation/agent/

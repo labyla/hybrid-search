@@ -17,7 +17,7 @@ sys.path.insert(0, str(here.parent / "navigation"))
 from measure import cases  # noqa: E402
 
 
-def fresh(folder,source=here):
+def fresh(folder, source=here):
     for line in (source / "sources.txt").read_text().splitlines():
         f, d = line.split()
         assert hashlib.sha256((folder / f).read_bytes()).hexdigest() == d

@@ -179,6 +179,7 @@ install_hybridsearch() {
     {
         printf '#!/usr/bin/env bash\n# HybridSearch Docker wrapper\n'
         printf 'image=%q\nmodel_dir=%q\nmodel_volume=%q\n' "$image" "$model_dir" "$model_volume"
+        printf 'version=%q\ninstall_dir=%q\n' "$version" "$install_dir"
         cat <<'WRAPPER'
 set -euo pipefail
 unset CDPATH
@@ -233,6 +234,77 @@ else
     hash=$(printf '%s' "$project" | shasum -a 256)
 fi
 id="${name:-project}-${hash:0:16}"
+fail() { printf 'hybridsearch: %s\n' "$*" >&2; exit 1; }
+self=$(cd -P -- "$(dirname -- "$0")" && pwd -P)/hybridsearch
+server="hybridsearch-daemon-$id"
+running() {
+    [[ $(docker ps --filter "name=^/$server$" --filter "label=dev.hybridsearch.project=$id" --format '{{.Names}}') == "$server" ]]
+}
+manage() {
+    local action=$1 target= base=https://github.com/labyla/hybrid-search/releases
+    shift
+    if [[ $action == update ]]; then
+        case "$#:${1:-}" in
+            0:|1:--check)
+                target=$(curl -fsSLI --max-time 30 -o /dev/null -w '%{url_effective}' "$base/latest")
+                target=${target##*/v} ;;
+            2:--version) target=${2#v} ;;
+            *) fail "Usage: hybridsearch update [--check | --version X.Y.Z]" ;;
+        esac
+        [[ $target =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Invalid release version"
+        printf 'Installed %s, requested %s\n' "$version" "$target"
+        if [[ ${1:-} == --check || $version == "$target" ]]; then return; fi
+        if [[ $# == 0 && $(printf '%s\n' "$target" "$version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1) != "$target" ]]; then return; fi
+    elif (( $# )); then fail "Usage: hybridsearch rollback"; fi
+    [[ -f $self && ! -L $self ]] || fail "Run the installed wrapper directly"
+    lock="$self.update-lock"
+    mkdir "$lock" || fail "Another update may be running"
+    trap 'rm -rf -- "$lock"' EXIT
+    if [[ $action == rollback ]]; then
+        [[ -f $self.previous && ! -L $self.previous ]] || fail "No previous wrapper"
+        cp "$self.previous" "$lock/hybridsearch"
+    else
+        base="$base/download/v$target"
+        curl -fsSL --retry 2 "$base/SHA256SUMS" -o "$lock/sums"
+        curl -fsSL --retry 2 "$base/install.sh" -o "$lock/install.sh"
+        expected=$(awk '$2=="install.sh" {print $1}' "$lock/sums")
+        if command -v sha256sum >/dev/null; then actual=$(sha256sum < "$lock/install.sh")
+        else actual=$(shasum -a 256 < "$lock/install.sh"); fi
+        [[ $expected =~ ^[0-9a-f]{64}$ && ${actual%% *} == "$expected" ]] || fail "Installer SHA-256 mismatch"
+        args=()
+        if [[ -n $model_dir ]]; then args=(--model-dir "$model_dir")
+        elif [[ -z $model_volume ]]; then args=(--no-model); fi
+        bash "$lock/install.sh" --version "$target" --bin-dir "$lock" --install-dir "$install_dir" ${args[@]+"${args[@]}"}
+    fi
+    bash -n "$lock/hybridsearch"
+    next=$("$lock/hybridsearch" --version)
+    next=${next##* }
+    [[ $next =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Image version check failed"
+    [[ -z $target || $next == "$target" ]] || fail "Unexpected image version"
+    cp "$self" "$lock/old"
+    restart=no
+    if running; then
+        [[ $next != 0.1.* ]] || fail "Stop the daemon before returning to 0.1.x"
+        restart=yes
+        options=()
+        while IFS= read -r arg; do options+=("$arg"); done < <(docker inspect --format '{{range .Config.Cmd}}{{println .}}{{end}}' "$server" | sed '1,/^serve$/d;/^$/d')
+        "$self" --project "$project" --index-path "$index_path" daemon stop
+    fi
+    mv -f "$lock/hybridsearch" "$self"
+    if [[ $restart == yes ]]; then
+        if ! "$self" --project "$project" --index-path "$index_path" daemon start ${options[@]+"${options[@]}"}; then
+            mv -f "$lock/old" "$self"
+            "$self" --project "$project" --index-path "$index_path" daemon start ${options[@]+"${options[@]}"}
+            fail "Restored previous version after daemon startup failed"
+        fi
+    fi
+    mv -f "$lock/old" "$self.previous"
+    printf 'Activated HybridSearch %s\n' "$next"
+}
+case ${1:-} in
+    update|rollback) manage "$@"; exit ;;
+    version|--version) exec docker run --rm --pull=never --network=none --read-only "$image" "$@" ;;
+esac
 root="/worktrees/$id"
 workdir=$root
 if [[ $cwd == "$project/"* ]]; then
@@ -275,15 +347,66 @@ if [[ -n $model_dir && -d $model_dir ]]; then
 elif [[ -z $model_dir && -n $model_volume ]]; then
     mounts+=(--mount "type=volume,src=$model_volume,dst=/model,volume-subpath=ready/model,readonly")
 fi
-exec docker run --rm -i --pull=never --init --network=none --read-only \
-    --cap-drop=ALL --security-opt=no-new-privileges \
-    --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777 \
-    --workdir "$workdir" "${mounts[@]}" "$image" \
-    --project "$root" --index-path "$index_path" "$@"
+run=(--rm --pull=never --init --network=none --read-only
+    --cap-drop=ALL --security-opt=no-new-privileges
+    --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777
+    --workdir "$workdir" "${mounts[@]}")
+app=(--project "$root" --index-path "$index_path")
+client=(docker exec -i --workdir "$workdir" "$server" /usr/local/bin/python3.13 -m hybridsearch "${app[@]}")
+if [[ ${1:-} == daemon && ${2:-} == start ]]; then
+    if running; then exec "${client[@]}" "$@"; fi
+    shift 2
+    options=()
+    output=
+    for opt in "$@"; do
+        case $opt in
+            --json) output=--json ;;
+            --help) exec docker run "${run[@]}" "$image" "${app[@]}" daemon start --help ;;
+            *) options+=("$opt") ;;
+        esac
+    done
+    docker run -d --name "$server" --label "dev.hybridsearch.project=$id" "${run[@]}" "$image" "${app[@]}" daemon serve ${options[@]+"${options[@]}"} >/dev/null
+    for ((attempt=0;attempt<60;attempt++)); do
+        running || fail "Daemon exited. Run daemon serve to diagnose startup."
+        if result=$("${client[@]}" daemon status --json 2>/dev/null) && grep -Eq '"running":[[:space:]]*true' <<<"$result"; then
+            if [[ -n $output ]]; then echo "$result"; else "${client[@]}" daemon status; fi
+            exit 0
+        fi
+        sleep 0.25
+    done
+    docker stop "$server" >/dev/null
+    fail "Daemon startup timed out"
+fi
+if [[ ${1:-} == daemon && ${2:-} == stop ]] && running; then
+    "${client[@]}" "$@"
+    for ((attempt=0;attempt<120;attempt++)); do
+        if ! running; then exit 0; fi
+        sleep 0.25
+    done
+    fail "Daemon shutdown timed out"
+fi
+case ${1:-} in
+    doctor|stats|daemon)
+        if running; then exec "${client[@]}" "$@"; fi ;;
+    search)
+        for arg in "$@"; do
+            [[ $arg != -- ]] || break
+            if [[ $arg == --daemon ]]; then
+                running || fail "Start the daemon first"
+                exec "${client[@]}" "$@"
+            fi
+        done ;;
+esac
+exec docker run -i "${run[@]}" "$image" "${app[@]}" "$@"
+
 WRAPPER
     } > "$work/hybridsearch"
     bash -n "$work/hybridsearch"
     chmod 755 "$work/hybridsearch"
+    if [[ -f $target ]]; then
+        cp "$target" "$work/previous"
+        mv -f "$work/previous" "$target.previous"
+    fi
     mv -f "$work/hybridsearch" "$target"
     printf 'Installed HybridSearch %s at %s\n' "$version" "$target"
     case ":${PATH:-}:" in

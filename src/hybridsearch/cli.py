@@ -333,3 +333,41 @@ def daemon_start(ctx, idle_timeout, watch, batch_size, profile, json_output):
 def daemon_serve(ctx, idle_timeout, watch, batch_size, profile):
     with _command(ctx) as engine:
         asyncio.run(runtime.Service(engine, idle_timeout, watch, profile, batch_size).run())
+
+
+@cli.command()
+def version():
+    """Print the installed application version."""
+    from importlib.metadata import version as installed
+
+    click.echo(installed("hybridsearch"))
+
+
+@cli.command()
+@click.option("--check", is_flag=True, help="Look up the latest release without installing it.")
+@click.option("--version", "requested", help="Install an exact release.")
+@click.pass_context
+def update(ctx, check, requested):
+    """Update a dedicated wheel installation."""
+    from . import updates
+
+    if check:
+        if requested:
+            raise click.UsageError("Choose --check or --version.")
+        try:
+            click.echo(f"Installed {updates.metadata.version('hybridsearch')}, latest {updates.latest()}")
+        except Exception as exc:
+            raise click.ClickException(str(exc)) from exc
+        return
+    with _command(ctx) as engine:
+        click.echo(updates.switch(engine, requested))
+
+
+@cli.command()
+@click.pass_context
+def rollback(ctx):
+    """Restore the previous verified wheel."""
+    from . import updates
+
+    with _command(ctx) as engine:
+        click.echo(updates.switch(engine, rollback=True))
