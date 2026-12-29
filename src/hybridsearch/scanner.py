@@ -35,6 +35,7 @@ class ScanReport:
     cleanup_roots: tuple[Path, ...]
     failed_files: tuple[IndexFailure, ...]
     cleanup_skipped_roots: tuple[str, ...]
+    directories: tuple[Path, ...] = ()
 
 
 def source_in_scope(path: Path, roots: tuple[Path, ...], protected: tuple[Path, ...] = ()) -> bool:
@@ -71,6 +72,7 @@ def scan_paths(
         else tuple(p.resolve() if p.is_dir() else p.parent.resolve() for p in selected)
     )
     files: dict[Path, ScannedFile] = {}
+    directories = set()
     failures: list[IndexFailure] = []
     cleanup_roots: list[Path] = []
     directory_roots: set[Path] = set(selected).intersection(roots)
@@ -132,6 +134,7 @@ def scan_paths(
             previous_failures = len(failures)
             for dirpath, dirnames, filenames in os.walk(root, onerror=walk_error):
                 directory = Path(dirpath)
+                directories.add(directory)
                 for name in tuple(dirnames):
                     child = directory / name
                     try:
@@ -158,7 +161,13 @@ def scan_paths(
         except (OSError, ValueError, RuntimeError) as exc:
             failed(selected_path, exc)
     skipped = tuple(str(path) for path in sorted(directory_roots.difference(cleanup_roots)))
-    return ScanReport(tuple(files[path] for path in sorted(files)), tuple(cleanup_roots), tuple(failures), skipped)
+    return ScanReport(
+        tuple(files[path] for path in sorted(files)),
+        tuple(cleanup_roots),
+        tuple(failures),
+        skipped,
+        tuple(sorted(directories)),
+    )
 
 
 class IgnorePolicy:

@@ -11,7 +11,7 @@ try:
 except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
-from .embeddings import DEFAULT_MODEL
+from .embeddings.onnx import PROFILES
 
 DEFAULT_EXTENSIONS = (".md", ".markdown", ".txt")
 
@@ -31,6 +31,10 @@ class Settings:
     ignore_files: tuple[str, ...]
     max_chunk_size: int
     overlap_lines: int
+    python_ast: bool = False
+    tree_sitter: bool = False
+    profile: str = "bge-m3"
+    token_budget: int = 1536
 
 
 def local_path(value: str | Path, relative_to: Path) -> Path:
@@ -103,7 +107,10 @@ def settings_for(
     index = (
         index_path or os.environ.get("HYBRIDSEARCH_INDEX_PATH") or config["index"].get("path", ".hybridsearch/index")
     )
-    model_id = embedding.get("model_id", DEFAULT_MODEL)
+    profile = embedding.get("profile", "bge-m3")
+    if not isinstance(profile, str) or profile not in PROFILES:
+        raise ValueError("embedding.profile must be bge-m3, jina-code or e5-small.")
+    model_id = embedding.get("model_id", PROFILES[profile])
     model_file = embedding.get("model_file", "model_quantized.onnx")
     if not all(isinstance(value, str) and value for value in (model_id, model_file)):
         raise ValueError("embedding.model_id and embedding.model_file must be non-empty strings.")
@@ -113,12 +120,19 @@ def settings_for(
     if not configured_roots:
         raise ValueError("At least one indexing root is required.")
     extensions = _strings(indexing, "extensions", DEFAULT_EXTENSIONS)
+    for flag in ("python_ast", "tree_sitter"):
+        if not isinstance(chunking.get(flag, False), bool):
+            raise ValueError(f"{flag} must be a boolean.")
     return Settings(
+        tree_sitter=chunking.get("tree_sitter", False),
+        python_ast=chunking.get("python_ast", False),
         project_dir=project,
         index_path=local_path(index, project),
         model_dir=local_path(model, project) if model else None,
         model_file=model_file,
         model_id=model_id,
+        profile=profile,
+        token_budget=_integer(embedding, "token_budget", 1536, 1),
         batch_size=_integer(embedding, "batch_size", 32, 1),
         roots=tuple(dict.fromkeys(local_path(root, project) for root in configured_roots)),
         extensions=tuple(dict.fromkeys("." + extension.lower().lstrip(".") for extension in extensions)),

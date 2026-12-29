@@ -299,3 +299,20 @@ def test_split_section_preserves_anchor_with_body():
     assert any(anchor in chunk.content and paragraphs[0] in chunk.content for chunk in chunks)
     assert all(clean_content_for_embedding(chunk.content) for chunk in chunks)
     assert all(chunk.source == "daily.md" and chunk.heading == "10:00" for chunk in chunks)
+
+
+def test_overlap_must_fit_with_the_next_record():
+    records = [str(i) * 9 for i in range(6)]
+    chunks = chunk_markdown("\n".join(records), max_chunk_size=16)
+    assert [c.content for c in chunks] == records
+    assert [(c.start_line, c.end_line) for c in chunks] == [(i, i) for i in range(1, 7)]
+
+
+def test_keep_only_fitting_suffix_of_overlap():
+    chunks = chunk_markdown("first entry\ntwo\nthird entry", max_chunk_size=17)
+    assert [c.content for c in chunks] == ["first entry\ntwo", "two\nthird entry"]
+
+
+def test_oversized_rolled_back_line_does_not_claim_following_blank():
+    chunks = chunk_markdown("prior\n" + "z" * 25 + "\n\nnext", max_chunk_size=10, overlap_lines=0)
+    assert [(c.start_line, c.end_line) for c in chunks if "z" in c.content] == [(2, 2)] * 3

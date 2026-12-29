@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import re
 from dataclasses import dataclass, field
 
@@ -229,17 +230,25 @@ def _split_large_section(
             current_lines.pop()
             content = "\n".join(current_lines).strip()
             _emit_bounded(content, base_line + current_start + 1, base_line + i)
-            overlap_start = max(0, len(current_lines) - overlap)
-            current_lines = current_lines[overlap_start:]
-            current_lines.append(line)  # re-add the rolled-back line
+            # Overlap is a maximum. Carry only whole lines that fit alongside
+            # the next line, otherwise splitting repeats and fragments old records.
+            remaining = max_size - len(line)
+            start = len(current_lines)
+            while start > 0 and len(current_lines) - start < overlap:
+                size = len(current_lines[start - 1]) + 1
+                if size > remaining:
+                    break
+                remaining -= size
+                start -= 1
+            current_lines = [*current_lines[start:], line]
             current_start = i - len(current_lines) + 1
-            continue
+            if len(line) < max_size:
+                continue
 
-        # Single line exceeds max_size — split within the line
-        if len(text) >= max_size and len(current_lines) == 1:
-            sub_chunks = _split_long_text(text, max_size)
-            for part in sub_chunks:
-                _emit(part.strip(), base_line + current_start + 1, base_line + i + 1)
+        # Emit a long line immediately, including after a rollback. A following
+        # paragraph break must not become part of every fragment's range.
+        if len(line) >= max_size and len(current_lines) == 1:
+            _emit_bounded(line, base_line + i + 1, base_line + i + 1)
             current_lines = []
             current_start = i + 1
             continue
@@ -307,3 +316,48 @@ def _split_long_text(text: str, max_size: int) -> list[str]:
     if text:
         parts.append(text)
     return parts
+
+
+def chunk_python(text: str, source: str, *, max_chunk_size: int, overlap_lines: int) -> list[Chunk]:
+    """Keep declarations together, splitting long bodies with the ordinary size bound."""
+    import ast
+
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return chunk_text(text, source, max_chunk_size=max_chunk_size, overlap_lines=overlap_lines)
+    starts: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            starts.add(min([node.lineno, *(d.lineno for d in node.decorator_list)]) - 1)
+    return chunk_declarations(text, source, starts, max_chunk_size=max_chunk_size, overlap_lines=overlap_lines)
+
+
+def chunk_declarations(
+    text: str, source: str, starts: set[int], *, max_chunk_size: int, overlap_lines: int
+) -> list[Chunk]:
+    from dataclasses import replace
+
+    if not starts:
+        return chunk_text(text, source, max_chunk_size=max_chunk_size, overlap_lines=overlap_lines)
+    lines = text.split("\n")
+    bounds = sorted(starts | {0, len(lines)})
+    cuts = [0]
+    # Pack adjacent small declarations, never split one just to fill a previous chunk.
+    size = 0
+    for a, b in itertools.pairwise(bounds):
+        length = sum(len(line) + 1 for line in lines[a:b])
+        if size and size + length - 1 > max_chunk_size:
+            cuts.append(a)
+            size = 0
+        size += length
+    cuts.append(len(lines))
+    chunks = []
+    for start, end in itertools.pairwise(cuts):
+        group = chunk_text(
+            "\n".join(lines[start:end]), source, max_chunk_size=max_chunk_size, overlap_lines=overlap_lines
+        )
+        chunks.extend(
+            replace(chunk, start_line=chunk.start_line + start, end_line=chunk.end_line + start) for chunk in group
+        )
+    return chunks

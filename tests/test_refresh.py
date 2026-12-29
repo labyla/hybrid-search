@@ -80,12 +80,12 @@ async def test_strict_changes_and_incremental_embeddings(tmp_path, model, monkey
     assert status.unchanged == (str(tmp_path / "keep.md"),)
     assert not embedded
     assert await engine.search("next", mode="bm25", refresh=True)
-    assert embedded == ["next", "rename", "novel"]
+    assert embedded == ["novel", "next"]
     assert engine.status().state == "fresh"
     (tmp_path / "empty.txt").write_text("  \n")
     assert engine.status().modified == (str(tmp_path / "empty.txt"),)
     await engine.search("next", mode="bm25", refresh=True)
-    assert len(embedded) == 3
+    assert len(embedded) == 2
     (tmp_path / ".gitignore").write_text("ignored.md\nkeep.md\n")
     assert engine.status().deleted == (str(tmp_path / "keep.md"),)
 
@@ -238,3 +238,65 @@ def test_cli_refresh_once_for_batch_and_fail_closed(tmp_path, model, monkeypatch
     assert payload["data"]["state"] == "unknown"
     failed = invoke(tmp_path, *args, stdin='["bravo"]')
     assert failed.exit_code == 3 and not failed.stdout and "unreadable" in failed.stderr
+
+
+async def test_refresh_replaces_legacy_overflow_chunks(tmp_path, model, monkeypatch):
+    source = tmp_path / "entries.md"
+    source.write_text("first row\nother row")
+    (tmp_path / ".hybridsearch.toml").write_text("[chunking]\nmax_chunk_size = 16")
+    engine = HybridSearch(tmp_path)
+    # 0.1.4 replayed the first line and then split the combined text at character 16.
+    old = [
+        core.Chunk("first row", str(source), "", 0, 1, 1),
+        core.Chunk("first row\nother", str(source), "", 0, 1, 2),
+        core.Chunk("row", str(source), "", 0, 1, 2),
+    ]
+    with monkeypatch.context() as legacy:
+        # Legacy builds had no acceleration cache.
+        from contextlib import nullcontext
+
+        legacy.setattr(core, "open_cache", lambda *_args: nullcontext(None))
+        legacy.setattr(engine, "_chunks", lambda *_args: old)
+        assert (await engine.index()).indexed_chunks == 3
+    assert engine.status().state == "stale"
+    assert (await engine.index()).indexed_chunks == 1
+    assert engine.status().state == "fresh"
+    assert engine.stats().indexed_chunks == 2
+    hits = await engine.search("other", mode="bm25")
+    assert engine.expand(hits[0]["chunk_hash"]).content == "other row"
+
+
+async def test_cached_batch_refresh_and_force(tmp_path, model, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    calls = AsyncMock(wraps=model.embed)
+    monkeypatch.setattr(model, "embed", calls)
+    model.batch_size = 2
+    for i, body in enumerate(("aaa", "bbb", "ccc", "aaa", "d" * 100)):
+        (tmp_path / f"{i}.txt").write_text(body)
+    engine = HybridSearch(tmp_path)
+    assert (await engine.index()).indexed_chunks == 5
+    assert [call.args[0] for call in calls.await_args_list] == [["d" * 100], ["aaa", "bbb"], ["ccc"]]
+    calls.reset_mock()
+    engine = HybridSearch(tmp_path)
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, "_chunks", Mock(side_effect=AssertionError("unexpected parse")))
+        report = await engine.index()
+        assert report.indexed_files == 5 and not report.failed_files
+    (tmp_path / "0.txt").rename(tmp_path / "moved.txt")
+    assert (await engine.index()).indexed_chunks == 1
+    assert engine.status().state == "fresh"
+    assert (await engine.rebuild()).published
+    calls.assert_not_awaited()
+    assert (await engine.index(force=True)).indexed_chunks == 5
+    assert calls.await_count == 3
+
+
+async def test_corrupt_cache_falls_back(tmp_path, model):
+    engine = HybridSearch(tmp_path)
+    (tmp_path / "a.txt").write_text("first")
+    await engine.index()
+    (engine.settings.index_path / "index-cache.sqlite3").write_bytes(b"broken")
+    (tmp_path / "a.txt").write_text("other")
+    assert (await engine.index()).indexed_chunks == 1
+    assert engine.status().state == "fresh"

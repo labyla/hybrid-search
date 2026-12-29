@@ -10,10 +10,13 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
 
+from .adaptive import compact
 from .chunker import (
     MARKDOWN_EXTENSIONS,
     Chunk,
+    chunk_declarations,
     chunk_markdown,
+    chunk_python,
     chunk_text,
     clean_content_for_embedding,
     compute_chunk_id,
@@ -21,11 +24,16 @@ from .chunker import (
 )
 from .config import settings_for
 from .embeddings import OnnxEmbedding
+from .index_cache import open_cache, prepare_vectors
 from .index_report import IndexFailure, IndexReport, format_error
 from .io import BinarySourceError, read_source, read_utf8_text_replace
 from .project import IndexBusyError, IndexMetadata, IndexUnavailableError, ProjectIndex
+from .relevance import descriptive, rerank
 from .scanner import ScanReport, scan_paths, source_in_scope
 from .store import CollectionNotFoundError, MilvusStore, SearchHit
+from .strategy import complete, intent, retry_dense
+from .symbols import CodeIndex
+from .syntax import GRAMMARS, parse_source
 
 SearchMode = Literal["hybrid", "dense", "bm25"]
 
@@ -74,6 +82,8 @@ class _FileDelta:
     new_chunks: list[Chunk]
     stale_ids: set[str]
     existed: bool
+    marker: str | None = None
+    vectors: list[list[float]] | None = None
 
 
 class HybridSearch:
@@ -116,6 +126,8 @@ class HybridSearch:
         fingerprint = tuple((path, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns) for path, stat in stats)
         if self._asset_stats != fingerprint:
             digest = hashlib.sha256()
+            if cfg.profile != "bge-m3":
+                digest.update(cfg.profile.encode() + b"\0")
             digest.update(cfg.model_file.encode() + b"\0")
             for path in files:
                 digest.update(path.relative_to(directory).as_posix().encode() + b"\0")
@@ -138,6 +150,8 @@ class HybridSearch:
                 model_file=cfg.model_file,
                 model_id=cfg.model_id,
                 batch_size=cfg.batch_size,
+                profile=cfg.profile,
+                token_budget=cfg.token_budget,
             )
         return self._embedder, digest
 
@@ -359,30 +373,74 @@ class HybridSearch:
         failures = list(scan.failed_files)
         total = indexed_files = 0
         model = embedder.model_name if embedder else self.settings.model_id
-        for item in scan.files:
-            source = str(item.path)
-            try:
-                delta = self._file_delta(store, item.path, model, force=force)
-                if delta.new_chunks and embedder is None:
-                    assert metadata is not None
-                    try:
-                        embedder, digest = self._model()
-                    except FileNotFoundError as exc:
-                        raise RefreshError(f"Refreshing new chunks requires the local embedding model. {exc}") from exc
-                    self._check_model(metadata, embedder, digest)
-                item.check_unchanged()
-                total += await self._index_file(store, embedder, delta)
-                if delta.new_chunks:
+
+        def provider():
+            nonlocal embedder
+            if embedder is None:
+                assert metadata is not None
+                try:
+                    embedder, digest = self._model()
+                except FileNotFoundError as exc:
+                    raise RefreshError(f"Refreshing new chunks requires the local embedding model. {exc}") from exc
+                self._check_model(metadata, embedder, digest)
+            return embedder
+
+        async def flush(cache, window):
+            nonlocal total, indexed_files
+            vectors = {}
+            if cache:
+                vectors = await prepare_vectors(
+                    cache, provider, (_embedding_text(c) for _, d in window for c in d.new_chunks), force
+                )
+            markers = []
+            for item, delta in window:
+                source = str(item.path)
+                try:
+                    if delta.new_chunks:
+                        texts = [_embedding_text(c) for c in delta.new_chunks]
+                        if all(t in vectors for t in texts):
+                            delta = replace(delta, vectors=[vectors[t] for t in texts])
+                        else:
+                            provider()
                     item.check_unchanged()
-                if delta.digest is None:
-                    updated.pop(source, None)
-                else:
-                    updated[source] = delta.digest
-                indexed_files += 1
-            except (IndexUnavailableError, RefreshError):
-                raise
-            except Exception as exc:
-                failures.append(IndexFailure(source, format_error(exc)))
+                    total += await self._index_file(store, embedder, delta)
+                    if delta.new_chunks:
+                        item.check_unchanged()
+                    if delta.digest is None:
+                        updated.pop(source, None)
+                    else:
+                        updated[source] = delta.digest
+                    if delta.marker:
+                        markers.append((delta.marker, b"ok"))
+                    indexed_files += 1
+                except (IndexUnavailableError, RefreshError):
+                    raise
+                except Exception as exc:
+                    failures.append(IndexFailure(source, format_error(exc)))
+            if cache and markers:
+                cache.save(markers)
+
+        with open_cache(self._index.path, metadata) as cache:
+            window = []
+            size = 0
+            for item in scan.files:
+                source = str(item.path)
+                try:
+                    delta = self._file_delta(
+                        store, item.path, model, force=force, cache=cache, known=hashes.get(source)
+                    )
+                    item.check_unchanged()
+                except Exception as exc:
+                    failures.append(IndexFailure(source, format_error(exc)))
+                    continue
+                window.append((item, delta))
+                size += len(delta.new_chunks)
+                if size >= 256 or len(window) >= 256:
+                    await flush(cache, window)
+                    window = []
+                    size = 0
+            if window:
+                await flush(cache, window)
         for source in self._deleted(store, scan, hashes):
             try:
                 store.delete_by_source(source)
@@ -396,6 +454,16 @@ class HybridSearch:
     def _chunks(self, path: Path, text: str, *, chunk_settings: dict | None = None) -> list[Chunk]:
         settings = chunk_settings or self._index.indexing_settings()
         chunker = chunk_markdown if path.suffix.lower() in MARKDOWN_EXTENSIONS else chunk_text
+        if path.suffix == ".py" and settings.get("python_ast"):
+            chunker = chunk_python
+        if settings.get("tree_sitter") and path.suffix.lower() in GRAMMARS:
+            return chunk_declarations(
+                text,
+                str(path),
+                parse_source(text, path.suffix).starts,
+                max_chunk_size=settings["max_chunk_size"],
+                overlap_lines=settings["overlap_lines"],
+            )
         return chunker(
             text,
             source=str(path),
@@ -403,20 +471,37 @@ class HybridSearch:
             overlap_lines=settings["overlap_lines"],
         )
 
-    def _file_delta(self, store: MilvusStore, path: Path, model: str, *, force: bool = False) -> _FileDelta:
+    def _file_delta(
+        self, store: MilvusStore, path: Path, model: str, *, force: bool = False, cache=None, known=None
+    ) -> _FileDelta:
         old_ids = store.hashes_by_source(str(path))
         try:
             text, digest = read_source(path)
         except BinarySourceError:
             return _FileDelta(path, None, [], old_ids, bool(old_ids))
+        if cache and not force and known == digest and cache.get(cache.file_key(path, digest, old_ids)) == b"ok":
+            return _FileDelta(path, digest, [], set(), bool(old_ids))
         chunks = self._chunks(path, text)
         by_id = {compute_chunk_id(c.source, c.start_line, c.end_line, c.content_hash, model): c for c in chunks}
         new_chunks = [chunk for key, chunk in by_id.items() if force or key not in old_ids]
-        return _FileDelta(path, digest, new_chunks, old_ids - by_id.keys(), bool(old_ids))
+        return _FileDelta(
+            path,
+            digest,
+            new_chunks,
+            old_ids - by_id.keys(),
+            bool(old_ids),
+            cache.file_key(path, digest, by_id) if cache else None,
+        )
 
     async def _index_file(self, store: MilvusStore, embedder: OnnxEmbedding | None, delta: _FileDelta) -> int:
         indexed = 0
-        if delta.new_chunks:
+        if delta.vectors is not None:
+            records = _records_for_chunks(
+                delta.new_chunks, delta.vectors, embedder.model_name if embedder else self.settings.model_id
+            )
+            for batch in _chunk_batches(records, embedder.batch_size if embedder else 32):
+                indexed += store.upsert(batch)
+        elif delta.new_chunks:
             assert embedder is not None
             indexed = await self._embed_and_store(store, embedder, delta.new_chunks)
         if delta.stale_ids:
@@ -426,23 +511,66 @@ class HybridSearch:
     async def _embed_and_store(self, store: MilvusStore, embedder: OnnxEmbedding, chunks: list[Chunk]) -> int:
         batches = []
         for batch in _chunk_batches(chunks, embedder.batch_size):
-            contents = [
-                clean_content_for_embedding(chunk.content)
-                if Path(chunk.source).suffix.lower() in MARKDOWN_EXTENSIONS
-                else chunk.content
-                for chunk in batch
-            ]
+            contents = [_embedding_text(chunk) for chunk in batch]
             embeddings = await embedder.embed(contents)
             batches.append(_records_for_chunks(batch, embeddings, embedder.model_name))
         return sum(store.upsert(batch) for batch in batches)
 
     async def search(
-        self, query: str, *, mode: SearchMode = "hybrid", top_k: int = 10, refresh: bool = False
+        self,
+        query: str,
+        *,
+        mode: SearchMode = "hybrid",
+        top_k: int = 10,
+        refresh: bool = False,
+        symbols: bool = False,
+        links: bool = False,
+        rank_pairs: bool = False,
+        english_query: str | None = None,
+        adaptive: bool = False,
+        graph: bool = False,
+        semantic: bool = False,
+        caller_context: bool = False,
+        complete_pairs: bool = False,
+        functions: bool = False,
+        auto: bool = False,
+        retry: bool = False,
     ) -> list[SearchHit]:
         """Search with hybrid, dense or BM25 retrieval."""
-        _validate_search(query, mode, top_k)
+        query = _agent_query(query, english_query)
+        _validate_search(
+            query,
+            mode,
+            top_k,
+            symbols,
+            links,
+            rank_pairs,
+            adaptive,
+            graph,
+            semantic,
+            caller_context,
+            complete_pairs,
+            functions,
+            auto,
+            retry,
+        )
         async with self.search_session(refresh=refresh) as session:
-            return await session._search(query, mode, top_k)
+            return await session._search(
+                query,
+                mode,
+                top_k,
+                symbols,
+                links,
+                rank_pairs,
+                adaptive,
+                graph,
+                semantic,
+                caller_context,
+                complete_pairs,
+                functions,
+                auto,
+                retry,
+            )
 
     async def _refreshed_session(self, resources: ExitStack) -> SearchSession:
         """Refresh under the caller's lock and keep the checked database open."""
@@ -460,10 +588,14 @@ class HybridSearch:
             session = SearchSession(self, metadata, resources)
             session._store = resources.enter_context(self._open_store(metadata))
             report = await self._index_paths(session._store, None, self.settings.roots, metadata=metadata)
+        self._check_refresh(report)
+        return session
+
+    @staticmethod
+    def _check_refresh(report):
         if report.failed_files or report.cleanup_skipped_roots:
             errors = [f"{f.path}: {f.error}" for f in report.failed_files]
             raise RefreshError("Incomplete index refresh: " + "; ".join(errors or report.cleanup_skipped_roots))
-        return session
 
     @asynccontextmanager
     async def search_session(self, *, refresh: bool = False) -> AsyncIterator[SearchSession]:
@@ -478,6 +610,8 @@ class HybridSearch:
             finally:
                 session._engine = None
                 session._store = None
+                session._code = None
+                session._graph = None
 
     def expand(self, chunk_hash: str, *, context_lines: int = 0, section: bool = False) -> ExpandedText:
         """Read the indexed line range or Markdown section from the source file."""
@@ -534,6 +668,7 @@ class HybridSearch:
             metadata = self._index.load(require_database=False)
             if metadata is None:
                 return False
+            (self._index.path / "navigation-v1.sqlite").unlink(missing_ok=True)
             self._index.current.unlink()
             if self._index.sync_directory():
                 self._index.discard(metadata)
@@ -550,11 +685,50 @@ class HybridSearch:
         self.close()
 
 
-def _validate_search(query: str, mode: SearchMode, top_k: int) -> None:
+def _agent_query(query: str, english_query: str | None) -> str:
+    """Use one agent-supplied English formulation across all retrieval channels."""
+    if english_query is None:
+        return query
+    if not query.strip() or not isinstance(english_query, str) or not english_query.strip():
+        raise ValueError("Both original and English queries must be non-empty.")
+    return english_query
+
+
+def _validate_search(
+    query: str,
+    mode: SearchMode,
+    top_k: int,
+    symbols: bool = False,
+    links: bool = False,
+    rank_pairs: bool = False,
+    adaptive: bool = False,
+    graph: bool = False,
+    semantic: bool = False,
+    caller_context: bool = False,
+    complete_pairs: bool = False,
+    functions: bool = False,
+    auto: bool = False,
+    retry: bool = False,
+) -> None:
     if not query.strip() or type(top_k) is not int or top_k < 1:
         raise ValueError("Search requires a non-empty query and a positive top_k.")
     if mode not in ("hybrid", "dense", "bm25"):
         raise ValueError("Search mode must be hybrid, dense or bm25.")
+
+    if mode != "hybrid" and (
+        symbols
+        or links
+        or rank_pairs
+        or graph
+        or adaptive
+        or semantic
+        or caller_context
+        or complete_pairs
+        or functions
+        or auto
+        or retry
+    ):
+        raise ValueError("Code navigation options require hybrid mode.")
 
 
 class SearchSession:
@@ -564,15 +738,97 @@ class SearchSession:
         self._engine: HybridSearch | None = engine
         self._metadata = metadata
         self._resources = resources
+        self._code: CodeIndex | None = None
+        self._graph: CodeIndex | None = None
         self._store: MilvusStore | None = None
         self._searching = False
 
-    async def search(self, query: str, *, mode: SearchMode = "hybrid", top_k: int = 10) -> list[SearchHit]:
-        """Search the session's index generation using the selected retrieval mode."""
-        _validate_search(query, mode, top_k)
-        return await self._search(query, mode, top_k)
+    async def _refresh_open(self, selection):
+        """Refresh under the daemon's exclusive session lock."""
+        engine = self._engine
+        if engine is None or self._searching or self._store is None:
+            raise RuntimeError("Refresh requires an idle open session.")
+        if engine._rules_changed() or engine._index.require() != self._metadata:
+            raise IndexUnavailableError("Index changed. Restart daemon.")
+        engine._check_settings(self._metadata)
+        engine._check_assets(self._metadata)
+        self._code = self._graph = None
+        report = await engine._index_paths(self._store, None, selection, metadata=self._metadata)
+        engine._check_refresh(report)
 
-    async def _search(self, query: str, mode: SearchMode, top_k: int) -> list[SearchHit]:
+    async def search(
+        self,
+        query: str,
+        *,
+        mode: SearchMode = "hybrid",
+        top_k: int = 10,
+        symbols: bool = False,
+        links: bool = False,
+        rank_pairs: bool = False,
+        english_query: str | None = None,
+        adaptive: bool = False,
+        graph: bool = False,
+        semantic: bool = False,
+        caller_context: bool = False,
+        complete_pairs: bool = False,
+        functions: bool = False,
+        auto: bool = False,
+        retry: bool = False,
+    ) -> list[SearchHit]:
+        """Search the session's index generation using the selected retrieval mode."""
+        query = _agent_query(query, english_query)
+        _validate_search(
+            query,
+            mode,
+            top_k,
+            symbols,
+            links,
+            rank_pairs,
+            adaptive,
+            graph,
+            semantic,
+            caller_context,
+            complete_pairs,
+            functions,
+            auto,
+            retry,
+        )
+        return await self._search(
+            query,
+            mode,
+            top_k,
+            symbols,
+            links,
+            rank_pairs,
+            adaptive,
+            graph,
+            semantic,
+            caller_context,
+            complete_pairs,
+            functions,
+            auto,
+            retry,
+        )
+
+    async def _search(
+        self,
+        query: str,
+        mode: SearchMode,
+        top_k: int,
+        symbols: bool = False,
+        links: bool = False,
+        rank_pairs: bool = False,
+        adaptive: bool = False,
+        graph: bool = False,
+        semantic: bool = False,
+        caller_context: bool = False,
+        complete_pairs: bool = False,
+        functions: bool = False,
+        auto: bool = False,
+        retry: bool = False,
+        *,
+        embedding=None,
+    ) -> list[SearchHit]:
         engine = self._engine
         if engine is None:
             raise RuntimeError("The search session is closed.")
@@ -589,15 +845,79 @@ class SearchSession:
             store = self._store
             if embedder is None:
                 return store.search_bm25(query, top_k=top_k)
-            (embedding,) = await embedder.embed([query])
+            if embedding is None:
+                if hasattr(embedder, "embed_query"):
+                    embedding = await embedder.embed_query(query)
+                else:
+                    (embedding,) = await embedder.embed([query])
             # The owner may have exited the context while another task was embedding.
             if self._engine is None:
                 raise RuntimeError("The search session is closed.")
             if mode == "dense":
                 return store.search_dense(embedding, top_k=top_k)
-            return store.search(embedding, query_text=query, top_k=top_k)
+            kind = intent(query) if (auto or complete_pairs or functions or retry) else None
+            if auto:
+                symbols = graph = caller_context = True
+                semantic = kind == "behavior"
+            if complete_pairs:
+                graph = caller_context = True
+            expand = semantic and descriptive(query)
+            depth = max(top_k, min(24, top_k * 3)) if expand else top_k
+            hits = store.search(embedding, query_text=query, top_k=top_k)
+            if expand and depth > top_k and len(hits) == top_k:
+                hits = rerank(query, hits, store.search(embedding, query_text=query, top_k=depth))
+            behavior = kind == "behavior"
+            if retry and behavior:
+                hits = retry_dense(store, embedding, query, hits, top_k)
+            if auto and kind == "literal":
+                literal = store.search_bm25(query, top_k=top_k)
+                if literal:
+                    hits = literal
+            rank_pairs = rank_pairs or caller_context
+            if not (symbols or links or rank_pairs or graph or functions):
+                return compact(hits, top_k) if adaptive else hits
+            code = self._graph if graph else self._code
+            if code is None or (functions and code.functions is None):
+                code = CodeIndex(
+                    engine.settings,
+                    engine._index.source_hashes(self._metadata),
+                    graph=graph,
+                    persistent=True,
+                    functions=functions,
+                )
+                if graph:
+                    self._graph = code
+                else:
+                    self._code = code
+            if functions and behavior:
+                hits = code.functions.enrich(query, hits, store, top_k)
+            result = code.rank(
+                store,
+                query,
+                hits,
+                top_k,
+                symbols=symbols,
+                links=links,
+                rank_pairs=rank_pairs or graph,
+                adaptive=adaptive,
+                caller_context=caller_context,
+                neighbors=self._metadata.indexing.get("python_ast", False),
+            )
+            if complete_pairs and kind == "relation":
+                result = complete(code, store, query, result, top_k)
+                if adaptive:
+                    result = compact(result, top_k)
+            return result
         finally:
             self._searching = False
+
+
+def _embedding_text(chunk: Chunk) -> str:
+    return (
+        clean_content_for_embedding(chunk.content)
+        if Path(chunk.source).suffix.lower() in MARKDOWN_EXTENSIONS
+        else chunk.content
+    )
 
 
 def _chunk_batches(chunks: list[Chunk], batch_size: int) -> Iterator[list[Chunk]]:

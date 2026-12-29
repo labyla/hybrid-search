@@ -31,3 +31,7 @@ ONNX Runtime ships its MIT license and a separate third-party notice in the runt
 ## Model archive
 
 BGE-M3 INT8 is an ONNX quantization by gpahal of the BAAI BGE-M3 model. Both model cards identify MIT as the license. The separate archive contains its exact source revision, file hashes, attribution and MIT notice. [BAAI BGE-M3](https://huggingface.co/BAAI/bge-m3) · [Pinned quantized model card](https://huggingface.co/gpahal/bge-m3-onnx-int8/blob/2b34e84df040034d4b9eabb62383a87c18955822/README.md)
+
+## Tree-sitter grammars
+
+The source build uses the Tree-sitter Python binding and the C, C++, C#, Go, Java, JavaScript, Kotlin, PHP, Rust and TypeScript grammar distributions. See `pyproject.toml` and `uv.lock` for exact releases and file hashes. Each package ships its own license. The image staging step copies license files from wheel metadata into the runtime notices directory.

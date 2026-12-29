@@ -432,6 +432,13 @@ class MilvusStore:
         }
         return self._connected_client().query(**kwargs)
 
+    def at_line(self, source: str, line: int) -> list[SearchHit]:
+        """Resolve a structural match to real, expandable rows in this generation."""
+        rows = self.query(
+            filter_expr=(f'source == "{_escape_filter_value(source)}" and start_line <= {line} and end_line >= {line}')
+        )
+        return sorted([{**row, "score": 1.0} for row in rows], key=lambda hit: hit["chunk_hash"])
+
     def hashes_by_source(self, source: str) -> set[str]:
         """Return all chunk_hash values for a given source file."""
         escaped = _escape_filter_value(source)

@@ -106,12 +106,15 @@ class ProjectIndex:
         config = self.settings
         return {
             "roots": [str(path) for path in config.roots],
+            **({"profile": config.profile} if config.profile != "bge-m3" else {}),
             "extensions": list(config.extensions),
             "include": list(config.include),
             "exclude": list(config.exclude),
             "ignore_files": list(config.ignore_files),
             "max_chunk_size": config.max_chunk_size,
             "overlap_lines": config.overlap_lines,
+            **({"tree_sitter": True} if config.tree_sitter else {}),
+            **({"python_ast": True} if config.python_ast else {}),
         }
 
     def new_metadata(self, model_digest: str, dimension: int) -> IndexMetadata:
