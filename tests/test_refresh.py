@@ -50,7 +50,9 @@ async def test_missing_status_and_refresh_creation(tmp_path, model):
 
 async def test_strict_changes_and_incremental_embeddings(tmp_path, model, monkeypatch):
     config = tmp_path / ".hybridsearch.toml"
-    config.write_text('[indexing]\nignore_files = [".gitignore"]\nexclude = ["skip*"]')
+    config.write_text(
+        '[embedding]\ncross_file_batches = true\n[indexing]\nignore_files = [".gitignore"]\nexclude = ["skip*"]'
+    )
     (tmp_path / ".gitignore").write_text("ignored.md\n")
     for name in ("keep", "edit", "remove", "rename", "ignored", "skip", ".hidden"):
         (tmp_path / f"{name}.md").write_text(name)
