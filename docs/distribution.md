@@ -249,10 +249,10 @@ then transfer it along with the application wheel.
 
 ```sh
 python3.13 -m venv .venv
-.venv/bin/python -m pip install ./hybridsearch-0.1.4-py3-none-any.whl
+.venv/bin/python -m pip install ./hybridsearch-0.2.0-py3-none-any.whl
 # Offline equivalent after preparing and copying the wheelhouse:
 .venv/bin/python -m pip install --no-index --find-links ./wheelhouse \
-  ./hybridsearch-0.1.4-py3-none-any.whl
+  ./hybridsearch-0.2.0-py3-none-any.whl
 export HYBRIDSEARCH_MODEL_DIR=/absolute/path/to/extracted/model
 .venv/bin/hybridsearch --project /path/to/your/worktree index --json
 ```
@@ -270,11 +270,11 @@ ref with the proposed `tag` input. Manual runs only upload Actions artifacts.
 
 **Application.** Update `pyproject.toml`, refresh `uv.lock` and add a matching
 changelog entry. From the prepared commit, push the matching `vX.Y.Z` tag.
-For example, for version 0.1.4:
+For example, for version 0.2.0:
 
 ```sh
-git tag v0.1.4
-git push origin v0.1.4
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The workflow validates the version, tests the macOS wheel and both native
@@ -293,3 +293,32 @@ For a local assembly dry run, place the two pipeline outputs under
 The local `HS_ALLOW_EMULATION=1` and `--allow-emulation` switches are for
 compatibility checks. The release workflow requires native receipts.
 [Application release workflow](../.github/workflows/release.yml) · [Model release workflow](../.github/workflows/model-release.yml)
+
+## Updates and rollback
+
+For the first upgrade from 0.1.4, use the 0.2.0 release installer with the same
+directories and model options, or install the wheel with dependencies in a dedicated venv.
+Starting in 0.2.0, run the following commands separately as needed.
+
+```sh
+hybridsearch version
+hybridsearch update --check
+hybridsearch update
+hybridsearch update --version 0.2.0
+hybridsearch rollback
+```
+
+Update checks contact GitHub. Updates trust the repository's HTTPS release and
+compare downloads against SHA256SUMS. Docker pulls by digest. Keep the previous
+image for local rollback. The wrapper saves one previous command beside the
+executable. Stop other projects' daemons first. Run from the active project to
+restart its daemon with the same options. Stop it manually before returning to 0.1.x.
+Reinstall to upgrade again after returning to a legacy wrapper.
+
+Native updates require pip and a dedicated non-editable virtual environment.
+Both wheels must be available from GitHub, including for rollback. Only the
+application wheel changes. A failed dependency or startup check triggers a
+restore attempt. For new dependencies, use a fresh environment. Source checkouts
+use Git and uv. Configuration, model files and indexes stay in place. Rollback
+does not undo configuration changes or rebuilds. Restore compatible settings
+before reopening an older index.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Added optional Python AST and Tree-sitter chunking, symbol and call navigation, adaptive excerpts and experimental retrieval strategies.
+- Added BGE-M3, Jina Code and E5 Small profiles with token-budgeted indexing.
+- Added incremental caches, diagnostics and an opt-in Unix socket daemon with file monitoring and query batching.
+- Added version, update checks, verified upgrades and rollback for Docker wrappers and dedicated wheel environments.
+- Kept default indexing settings compatible with 0.1.4. Rebuild after changing chunking, model or indexed extensions.
+
 ## 0.1.4
 
 - Added `status` and Python `HybridSearch.status()` for read-only freshness diagnostics with per-file changes.

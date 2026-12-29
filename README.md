@@ -1,6 +1,6 @@
 # HybridSearch
 
-HybridSearch searches local Markdown and text files with dense embeddings,
+HybridSearch searches local code, Markdown and text files with dense embeddings,
 BM25, or reciprocal rank fusion. Results include the source path and line range.
 Docker is the recommended distribution. The Python wheel also supports
 installations and API use outside Docker.
@@ -43,6 +43,12 @@ Upgrading from the earlier Bash installer? Rerun it with the same
 installation directory. It imports the verified bundle, keeps the original
 files and reuses existing index volumes. [Migration and custom models](docs/distribution.md#model-volumes)
 
+## Updates
+
+From 0.2.0, use `hybridsearch version` and `hybridsearch update --check`.
+See [updates and rollback](docs/distribution.md#updates-and-rollback) and
+[retrieval measurements](evaluation/p4/README.md).
+
 ## Quick Start
 
 From your project directory, index the files and run a hybrid search.
@@ -52,7 +58,7 @@ hybridsearch index
 hybridsearch search "connection timeout"
 ```
 
-Each command runs offline. Each project or Git worktree has its own index
+Indexing and search run offline. Each project or Git worktree has its own index
 volume.
 
 ### Freshness checks
@@ -89,7 +95,13 @@ Set indexing rules, embedding options or native index paths in
 `.hybridsearch.toml`. Container runs use paths visible inside the container.
 Sources, the model and the derived index are local. Images and models can
 be prepared on a connected computer and carried to an offline Docker host.
+HybridSearch 0.2.0 supports BGE-M3, Jina Code and E5 Small [profiles](docs/local-models.md#embedding-profiles) with token-limited batches. Use matching local ONNX assets. The published 0.1.4 image predates these settings. See [the 360-question comparison](evaluation/profiles/README.md) for indexing, agent-written English searches and experimental model fusion.
+
 [Model and configuration reference](docs/local-models.md) · [Offline transfer](docs/distribution.md#transfer-to-an-offline-host)
+
+Version 0.2.0 includes optional [Tree-sitter code navigation](docs/cli.md#tree-sitter-code-navigation) for ten languages. The published 0.1.4 artifacts predate this feature.
+
+The 0.2.0 CLI also supports [cross-file navigation and adaptive excerpts](docs/cli.md#cross-file-navigation-and-adaptive-results). See [the 100 new and 360 previous tasks](evaluation/navigation/README.md) for the effect of each option.
 
 ## Platforms and benchmarks
 
