@@ -267,6 +267,7 @@ async def test_refresh_replaces_legacy_overflow_chunks(tmp_path, model, monkeypa
 
 
 async def test_cached_batch_refresh_and_force(tmp_path, model, monkeypatch):
+    (tmp_path / ".hybridsearch.toml").write_text("[embedding]\ncross_file_batches = true\n")
     from unittest.mock import AsyncMock
 
     calls = AsyncMock(wraps=model.embed)

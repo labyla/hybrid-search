@@ -32,6 +32,7 @@ class Settings:
     max_chunk_size: int
     overlap_lines: int
     python_ast: bool = False
+    cross_file_batches: bool = False
     tree_sitter: bool = False
     profile: str = "bge-m3"
     token_budget: int = 1536
@@ -123,7 +124,10 @@ def settings_for(
     for flag in ("python_ast", "tree_sitter"):
         if not isinstance(chunking.get(flag, False), bool):
             raise ValueError(f"{flag} must be a boolean.")
+    if not isinstance(embedding.get("cross_file_batches", False), bool):
+        raise ValueError("cross_file_batches must be a boolean.")
     return Settings(
+        cross_file_batches=embedding.get("cross_file_batches", False),
         tree_sitter=chunking.get("tree_sitter", False),
         python_ast=chunking.get("python_ast", False),
         project_dir=project,

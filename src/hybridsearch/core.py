@@ -388,7 +388,7 @@ class HybridSearch:
         async def flush(cache, window):
             nonlocal total, indexed_files
             vectors = {}
-            if cache:
+            if cache and self.settings.cross_file_batches:
                 vectors = await prepare_vectors(
                     cache, provider, (_embedding_text(c) for _, d in window for c in d.new_chunks), force
                 )

@@ -158,7 +158,7 @@ Paths are absolute and line numbers are one-based and inclusive. Expand reads th
 
 ### Indexing cache
 
-Indexing and refresh automatically reuse vectors within a project. The cache key includes the embedding input after Markdown cleanup, the model ID, the model asset digest and the output dimension. A move or a line shift still updates stored paths and ranges. New chunk boundaries may require new embeddings. Existing indexes populate the cache gradually. Use `index --force` to recompute selected embeddings, including those already cached. A rebuild creates a new database and may reuse matching vectors.
+Set `cross_file_batches = true` under `[embedding]` to group inputs by length and reuse vectors across files. By default indexing preserves per-file inference because quantized scores can change with batch composition. The cache key includes the embedding input after Markdown cleanup, the model ID, the model asset digest and the output dimension. A move or a line shift still updates stored paths and ranges. New chunk boundaries may require new embeddings. Existing indexes populate the cache gradually. Use `index --force` to recompute selected embeddings, including those already cached. A rebuild creates a new database and may reuse matching vectors.
 
 Refresh still reads and hashes sources. A saved match for the source digest, layout, path and stored chunk IDs allows skipping parsing and splitting. The separate `status` command still checks the full layout. The report counts written chunks, including cache hits.
 
