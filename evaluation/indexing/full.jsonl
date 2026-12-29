@@ -1,0 +1,5 @@
+{"stage": "initial", "seconds": 10.8757, "vectors": 32, "calls": 6, "chunks": 32, "parsed": 32}
+{"stage": "unchanged", "seconds": 0.7211, "vectors": 0, "calls": 0, "chunks": 0, "parsed": 0}
+{"stage": "rename", "seconds": 0.7133, "vectors": 0, "calls": 0, "chunks": 32, "parsed": 32}
+{"stage": "edit", "seconds": 0.7238, "vectors": 1, "calls": 1, "chunks": 1, "parsed": 1}
+{"stage": "copy", "seconds": 0.7199, "vectors": 0, "calls": 0, "chunks": 1, "parsed": 1}

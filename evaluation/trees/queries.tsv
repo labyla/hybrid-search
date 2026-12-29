@@ -1,0 +1,100 @@
+definition	где определена функция Ext	path.go:179
+definition	find the IsAbs declaration	path.go:212
+usage	where is index called while cleaning a path	path.go:107
+usage	вызов append для корневого пути	path.go:88
+pair	show the Split call in Dir and its definition	path.go:224 path.go:145
+pair	вызов и определение Clean при объединении частей пути	path.go:172 path.go:72
+pair	how is the directory portion normalized after splitting a path, show the helper too	path.go:225 path.go:72
+behavior	какой результат у очистки пустого пути	path.go:74
+behavior	what does joining only empty path elements return	path.go:161
+behavior	where is the slash inserted between nonempty joined segments	path.go:167
+definition	show the definition of toBooleanDefaultIfNull	BooleanUtils.java:562
+definition	где объявлен booleanValues	BooleanUtils.java:143
+usage	where does the boxed array overload call and	BooleanUtils.java:134
+usage	где вызывается oneHot с преобразованным массивом	BooleanUtils.java:314
+pair	find isFalse usage in isNotFalse and implementation	BooleanUtils.java:207 BooleanUtils.java:188
+pair	покажи вызов и объявление isTrue при отрицательной проверке	BooleanUtils.java:225 BooleanUtils.java:242
+pair	how does boolean iteration obtain the list of possible values and where is that list provided	BooleanUtils.java:171 BooleanUtils.java:1149
+behavior	что возвращает отрицание пустой ссылки Boolean	BooleanUtils.java:264
+behavior	how does the exactly one true check reject a second positive entry	BooleanUtils.java:288
+behavior	what does boolean comparison return for equal arguments	BooleanUtils.java:159
+definition	find the parse_inf_nan parser definition	parse.rs:198
+definition	где определена parse_number	parse.rs:188
+usage	where is try_parse_digits called after a decimal point	parse.rs:122
+usage	второй вызов try_parse_19digits для дробной части	parse.rs:175
+pair	show parse_8digits caller and implementation	parse.rs:35 parse.rs:17
+pair	вызов и определение parse_scientific при разборе мантиссы	parse.rs:140 parse.rs:72
+pair	how does full float parsing delegate to partial parsing, include the helper	parse.rs:189 parse.rs:103
+behavior	где определяется отрицательный знак экспоненты	parse.rs:79
+behavior	how does floating point parsing reject an input with no digits	parse.rs:131
+behavior	when is the fast result used without handling excess decimal digits	parse.rs:148
+definition	где реализован gzgets	gzread.c:499
+definition	find gzclose_r definition	gzread.c:577
+usage	show the gz_read call in gzread	gzread.c:366
+usage	где gz_skip вызывает gz_fetch	gzread.c:258
+pair	find gz_load usage in gz_avail and its definition	gzread.c:58 gzread.c:12
+pair	покажи вызов gz_avail при чтении заголовка и определение	gzread.c:109 gzread.c:43
+pair	how does fetching gzip data delegate decompression and where is that worker defined	gzread.c:228 gzread.c:156
+behavior	где отмечается конец файла при чтении нуля байт	gzread.c:32
+behavior	how does the gzip reader report an allocation failure on startup	gzread.c:87
+behavior	where is an unexpected end of compressed input reported	gzread.c:168
+definition	where is writeString defined	json_writer.cpp:1250
+definition	где реализован validate для построителя JSON writer	json_writer.cpp:1210
+usage	find appendHex usage when escaping control characters	json_writer.cpp:326
+usage	вызов appendRaw в сериализаторе	json_writer.cpp:328
+pair	show doesAnyCharRequireEscaping caller and definition	json_writer.cpp:281 json_writer.cpp:181
+pair	где вызывается utf8ToCodepoint и как он устроен	json_writer.cpp:331 json_writer.cpp:189
+pair	how does JSON unicode escaping generate the hexadecimal digits, include the conversion helper	json_writer.cpp:273 json_writer.cpp:257
+behavior	почему к целому представлению вещественного числа дописывается точка и ноль	json_writer.cpp:161
+behavior	how are isolated Unicode surrogate code points replaced	json_writer.cpp:219
+behavior	where does JSON writing check for a nonfinite floating point value	json_writer.cpp:132
+definition	show GetRandomFileName declaration	Path.cs:279
+definition	где определена публичная версия GetRelativePath	Path.cs:838
+usage	where does the two argument path combiner call CombineInternal	Path.cs:349
+usage	вызов EndsInDirectorySeparator при проверке разделителя между двумя путями	Path.cs:584
+pair	find GetDirectoryNameOffset call in the string overload and definition	Path.cs:137 Path.cs:158
+pair	вызов и реализация Populate83FileNameFromRandomBytes	Path.cs:286 Path.cs:778
+pair	how does the span based directory lookup find its end offset and where is the helper	Path.cs:154 Path.cs:158
+behavior	какой результат при смене расширения у пустой строки пути	Path.cs:49
+behavior	what does the path existence check return for an empty filename	Path.cs:97
+behavior	where is the trailing directory separator checked after the file exists	Path.cs:111
+definition	find fromCodePoints definition	AbstractUnicodeString.php:51
+definition	где определён reverse в юникодной строке	AbstractUnicodeString.php:354
+usage	show lower usage as locale fallback	AbstractUnicodeString.php:235
+usage	вызов getLocaleTransliterator при смене регистра на нижний	AbstractUnicodeString.php:228
+pair	find pad call in padBoth and its declaration	AbstractUnicodeString.php:280 AbstractUnicodeString.php:530
+pair	вызов и определение camel при преобразовании в snake	AbstractUnicodeString.php:364 AbstractUnicodeString.php:155
+pair	how is terminal display width calculated for each line, include the helper	AbstractUnicodeString.php:520 AbstractUnicodeString.php:569
+behavior	где возвращается закешированный транслитератор локали	AbstractUnicodeString.php:640
+behavior	how does unicode padding handle an unsupported direction	AbstractUnicodeString.php:562
+behavior	where is invalid UTF-8 rejected during pattern replacement	AbstractUnicodeString.php:325
+definition	find the commonSuffixWith declaration	Strings.kt:918
+definition	где определена функция findLastAnyOf	Strings.kt:1057
+usage	show isBlank usage before applying a default value	Strings.kt:378
+usage	где next вызывает calcNext	Strings.kt:1223
+pair	find regionMatchesImpl caller in startsWith and implementation	Strings.kt:863 Strings.kt:832
+pair	вызов и определение hasSurrogatePairAt в поиске общего префикса	Strings.kt:904 Strings.kt:396
+pair	how does forward multi string search delegate to the private matching helper	Strings.kt:1043 Strings.kt:1004
+behavior	как отклоняется отрицательная длина при добавлении символов слева	Strings.kt:219
+behavior	how does region matching reject an out of bounds offset	Strings.kt:834
+behavior	when does searching multiple strings take the single case sensitive shortcut	Strings.kt:1005
+definition	where is increment implemented on the version class	semver.ts:109
+definition	где объявлена isWildcard	semver.ts:399
+usage	find the tryParseComponents call in the version constructor	semver.ts:59
+usage	где вызывается parseComparator при чтении диапазона	semver.ts:288
+pair	show comparePrereleaseIdentifiers usage and implementation	semver.ts:106 semver.ts:157
+pair	вызов и определение testDisjunction при проверке версии	semver.ts:229 semver.ts:407
+pair	how does range parsing delegate a hyphenated interval to the matching parser	semver.ts:283 semver.ts:312
+behavior	как добавляется информация о сборке в строку версии	semver.ts:136
+behavior	where are invalid prerelease identifiers rejected	semver.ts:146
+behavior	how does a stable release compare with a prerelease of the same version	semver.ts:162
+definition	find toCamelCase definition	utils.js:520
+definition	где объявлена toJSONObject	utils.js:636
+usage	where does isStream call isObject	utils.js:181
+usage	рекурсивный вызов visit при преобразовании JSON	utils.js:651
+pair	show findKey usage in merge and declaration	utils.js:316 utils.js:272
+pair	вызов и реализация reduceDescriptors при заморозке методов	utils.js:560 utils.js:540
+pair	how does merging walk the properties of each argument, include the iteration helper	utils.js:329 utils.js:239
+behavior	как удаляется начальная метка порядка байтов из строки	utils.js:364
+behavior	how are array values copied during recursive object merging	utils.js:322
+behavior	where does key lookup compare names without regard to case	utils.js:279

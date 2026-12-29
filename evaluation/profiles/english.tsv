@@ -1,0 +1,130 @@
+trees	1	where is the Ext function defined
+trees	4	append call for the root path
+trees	6	call and definition of Clean when joining path elements
+trees	8	what is the result of cleaning an empty path
+trees	12	where is booleanValues declared
+trees	14	where is oneHot called with the converted array
+trees	16	show the call and declaration of isTrue in the negated check
+trees	18	what does negating a null Boolean return
+trees	22	where is parse_number defined
+trees	24	second call to try_parse_19digits for the fractional part
+trees	26	call and definition of parse_scientific when parsing the mantissa
+trees	28	where is the negative exponent sign detected
+trees	31	where is gzgets implemented
+trees	34	where does gz_skip call gz_fetch
+trees	36	show the gz_avail call when reading the header and its definition
+trees	38	where is end of file marked when zero bytes are read
+trees	42	where is validate implemented for the JSON writer builder
+trees	44	appendRaw call in the serializer
+trees	46	where is utf8ToCodepoint called and how is it implemented
+trees	48	why is a decimal point and zero appended to an integer representation of a floating point number
+trees	52	where is the public version of GetRelativePath defined
+trees	54	call to EndsInDirectorySeparator when checking the separator between two paths
+trees	56	call and implementation of Populate83FileNameFromRandomBytes
+trees	58	what is the result of changing the extension of an empty path string
+trees	62	where is reverse defined for a unicode string
+trees	64	call to getLocaleTransliterator when converting to lowercase
+trees	66	call and definition of camel when converting to snake
+trees	68	where is the cached locale transliterator returned
+trees	72	where is the findLastAnyOf function defined
+trees	74	where does next call calcNext
+trees	76	call and definition of hasSurrogatePairAt in common prefix search
+trees	78	how is negative length rejected when padding on the left
+trees	82	where is isWildcard declared
+trees	84	where is parseComparator called when reading a range
+trees	86	call and definition of testDisjunction when checking a version
+trees	88	how is build information added to the version string
+trees	92	where is toJSONObject declared
+trees	94	recursive call to visit during JSON conversion
+trees	96	call and implementation of reduceDescriptors when freezing methods
+trees	98	how is the leading byte order mark removed from a string
+p0	2	where is HookCallError declared
+p0	6	where is Binding declared
+p0	13	where is the get_key function defined
+p0	17	tests for numbered_symbols
+p0	20	show the multiset_permutations test
+p0	24	where is connected_components tested
+p0	28	who calls parse_binding
+p0	32	where is normalize_hookimpl_opts called
+p0	37	when is the request body length set to zero
+p0	40	why is an existing environment variable not overwritten
+p0	43	where is the redirect limit checked
+p0	48	call and definition of rewind_body on redirect
+p0	52	call and declaration of _warn_teardown_exception
+p0	55	how is the file name determined when building a multipart form
+p1	2	where is an invalid digit rejected in a hexadecimal string
+p1	6	how are missing columns filled in a short CSV row
+p1	9	where is filename case normalized before matching a pattern
+p1	12	where are repeated recursive wildcards skipped in a path
+p1	14	what happens when packing a negative IPv6 address
+p1	17	how is a file prevented from being copied onto itself
+p1	20	why is at least a group or a user required when changing ownership
+p1	23	how is an empty sample handled when computing the arithmetic mean
+p1	26	what restriction applies to bandwidth in kernel density estimation
+p1	28	in what order are environment variables read for temporary directories
+p1	32	why is zero text wrapping width invalid
+p1	35	where is trailing whitespace removed from the current line when wrapping
+p1	37	why is an IPv4 address in brackets considered an error
+p1	42	call and definition of _bytes_from_decode_data in the base64 decoder
+p1	46	where is _input_type_check called in encodebytes and how does the check work
+p1	50	where does glob call iglob and how is the iterator implemented
+p1	54	where is _collapse_addresses_internal called and how does it work
+p1	58	how is it checked whether source and destination are the same file when copying show both functions
+p1	61	call and definition of _find_unpack_format when unpacking
+p1	67	where is _normal_dist_inv_cdf used and how is it implemented
+p1	71	where is _candidate_tempdir_list called and how is the list built
+p1	77	call and definition of _splitparams during URL parsing
+p1	82	implementation of a85encode
+p1	84	definition of harmonic_mean
+p1	87	where is make_archive implemented
+p1	90	where is urldefrag declared
+p1	92	call to _85encode from a85encode
+p1	95	where is v6_int_to_packed called
+p1	98	who calls _get_default_tempdir
+p1	100	where is _check_bracketed_netloc called
+p12	1	where does the common base class prohibit reading a stream opened for writing only
+p12	3	how does the base decompressor handle an invalid seek direction
+p12	5	what happens when a new subcommand name conflicts with an existing one
+p12	7	where is it checked whether mutually exclusive flags were passed together
+p12	9	how is the error for missing required command line arguments formatted
+p12	11	where is specifying an encoding prohibited when opening a binary bzip2 file
+p12	13	how are centuries handled when determining a leap year
+p12	15	where is the thirteenth month considered invalid
+p12	17	how is an invalid first day of the week rejected
+p12	19	where is a missing key handled in percent interpolation
+p12	21	what happens when a settings file starts with an option without a section header
+p12	23	where are duplicate options within a section checked while reading
+p12	25	how are non string configuration section names rejected
+p12	27	how is the similarity cutoff range checked when looking for close words
+p12	29	where is selecting a third version rejected when restoring text from a diff
+p12	31	why is seeking to a negative position forbidden when writing gzip
+p12	33	where is the supported compression method checked in the gzip header
+p12	35	where is the final data length checked after decompressing gzip entirely in memory
+p12	37	which input types are not supported for parsing a JSON document
+p12	39	how is a trailing comma in a JSON object rejected
+p12	41	what happens if extra text remains after a JSON document
+p12	43	where are infinite numbers prohibited in strict JSON serialization
+p12	45	which dictionary keys cause errors when converting to JSON
+p12	47	where does the JSON scanner pass negative infinity to the constant handler
+p12	49	why is selecting a compression preset prohibited when reading an LZMA file
+p12	52	call and definition of _get_action_name when creating an argument error
+p12	54	where is Namespace created when parsing arguments and where is this class defined
+p12	56	where is _validate_month called in monthrange and how is the check implemented
+p12	59	how does the iterator over days of a month find the previous month and where is that logic implemented
+p12	62	where is ConverterMapping created when initializing configuration and how does it work
+p12	65	show creation and definition of NoOptionError when reading without a fallback
+p12	67	call and implementation of _calculate_ratio when computing the similarity of two sequences
+p12	70	where does ndiff create a Differ object and where is it defined
+p12	73	how does the gzip header read a fixed size block and where is this helper implemented
+p12	76	show the call to detect_encoding when loading JSON and the function definition
+p12	78	where is _make_iterencode called when serializing and how is the factory defined
+p12	80	where does opening an LZMA stream create a binary object and where is its class defined
+p12	82	where is TextCalendar declared
+p12	84	where is the ConfigParser class defined
+p12	87	definition of unified_diff
+p12	89	where is JSONDecoder declared
+p12	92	where are full weekday names created via _localized_day
+p12	94	where is _get_default_locale called
+p12	96	call to _check_types in unified_diff
+p12	98	where is _WriteBufferStream created in gzip
+p12	100	where is consume_optional called when parsing arguments

@@ -1,0 +1,3 @@
+# Frozen experiment
+
+100 disjoint tasks, 130 distinct target lines across 12 CPython 3.13.13 files. SHA256 c627338ec43524f7ae33fe2ad04264b472aafd79a75820684aef3529cdc9c7bd. Hold out from tuning. Also repeat P1 (100) and P0 (60). Use AST + symbols + rank_pairs, top five, P1 all-anchor checks and timing. Three randomized passes per corpus, no embedding cache. Test depth 5 with and without local expansion and depth 30 with all combinations of expansion and TinyBERT reranking. Preserve the original dense embedding and structural query. Use expanded text in BM25 and, when enabled, the cross-encoder. Compare ranker to its same-depth control. No optimization on test results.

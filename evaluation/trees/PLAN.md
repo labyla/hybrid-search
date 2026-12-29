@@ -1,0 +1,3 @@
+# Frozen Tree-sitter study
+
+SHA-256 of queries.tsv is 23815c1628c9aaaf688c262043463a2622a2d85d75d4fbd3139686efe0dfc3dd. The sources.json digest is fdb6ff52241ebcf7389ac82400802ea92689b50f813ff4bdfb8fd79a425bfba4. Ten non-Python files from different upstream releases, one per language. Ten tasks each, two definitions, two uses, three pairs, three behavior. All anchors fixed before product integration. Compare original symbols and ranked pairs, Tree-sitter navigation with the same chunks, then full structural chunking plus navigation. Hold output at five and record three randomized trials, all-anchor Top-5, completion MRR, warm median and p95, UTF-8 bytes and unpadded BGE-M3 tokens. Report navigation startup separately. No tuning on results.

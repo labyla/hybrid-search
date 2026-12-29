@@ -1,0 +1,98 @@
+{
+  "test_files": 22,
+  "passed": 245,
+  "exit_code": 0,
+  "workers": 4,
+  "warnings": 14,
+  "message": "Milvus Lite imports deprecated pkg_resources",
+  "file_runs_in_completion_order": [
+    {
+      "passed": 7,
+      "seconds": 0.03
+    },
+    {
+      "passed": 27,
+      "seconds": 0.03
+    },
+    {
+      "passed": 1,
+      "seconds": 0.02
+    },
+    {
+      "passed": 10,
+      "seconds": 4.84
+    },
+    {
+      "passed": 9,
+      "seconds": 0.04
+    },
+    {
+      "passed": 4,
+      "seconds": 0.01
+    },
+    {
+      "passed": 3,
+      "seconds": 5.48
+    },
+    {
+      "passed": 6,
+      "seconds": 0.03
+    },
+    {
+      "passed": 2,
+      "seconds": 9.24
+    },
+    {
+      "passed": 2,
+      "seconds": 4.69
+    },
+    {
+      "passed": 16,
+      "seconds": 2.47
+    },
+    {
+      "passed": 4,
+      "seconds": 3.94
+    },
+    {
+      "passed": 25,
+      "seconds": 7.68
+    },
+    {
+      "passed": 7,
+      "seconds": 32.39
+    },
+    {
+      "passed": 6,
+      "seconds": 0.05
+    },
+    {
+      "passed": 13,
+      "seconds": 0.03
+    },
+    {
+      "passed": 12,
+      "seconds": 19.22
+    },
+    {
+      "passed": 7,
+      "seconds": 32.15
+    },
+    {
+      "passed": 27,
+      "seconds": 3.96
+    },
+    {
+      "passed": 5,
+      "seconds": 23.15
+    },
+    {
+      "passed": 11,
+      "seconds": 56.67
+    },
+    {
+      "passed": 41,
+      "seconds": 54.02
+    }
+  ]
+}

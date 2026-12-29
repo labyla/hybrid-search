@@ -1,0 +1,996 @@
+{
+  "setup": [
+    {
+      "corpus": "heldout",
+      "graph": false,
+      "setup_ms": 44.560917012859136,
+      "cross": 27
+    },
+    {
+      "corpus": "heldout",
+      "graph": true,
+      "setup_ms": 76.90212500165217,
+      "cross": 127
+    },
+    {
+      "corpus": "trees",
+      "graph": false,
+      "setup_ms": 39.40016700653359,
+      "cross": 0
+    },
+    {
+      "corpus": "trees",
+      "graph": true,
+      "setup_ms": 42.46550000971183,
+      "cross": 0
+    },
+    {
+      "corpus": "p0",
+      "graph": false,
+      "setup_ms": 64.56854200223461,
+      "cross": 462
+    },
+    {
+      "corpus": "p0",
+      "graph": true,
+      "setup_ms": 107.06975002540275,
+      "cross": 458
+    },
+    {
+      "corpus": "p1",
+      "graph": false,
+      "setup_ms": 73.15087498864159,
+      "cross": 0
+    },
+    {
+      "corpus": "p1",
+      "graph": true,
+      "setup_ms": 132.5199999846518,
+      "cross": 5
+    },
+    {
+      "corpus": "p12",
+      "graph": false,
+      "setup_ms": 84.63125000707805,
+      "cross": 4
+    },
+    {
+      "corpus": "p12",
+      "graph": true,
+      "setup_ms": 86.7512910044752,
+      "cross": 7
+    }
+  ],
+  "unstable": 0,
+  "heldout": {
+    "adaptive": {
+      "n": 100,
+      "top1": 25,
+      "top5": 74,
+      "mrr": 0.4445,
+      "median_ms": 23.715,
+      "p95_ms": 31.809,
+      "mean_hits": 4.09,
+      "tokens": 1419.5,
+      "bytes": 4973.8,
+      "kind": {
+        "behavior": {
+          "n": 30,
+          "top1": 11,
+          "top5": 20,
+          "mrr": 0.4778,
+          "median_ms": 21.134,
+          "p95_ms": 31.809,
+          "mean_hits": 5,
+          "tokens": 1721.5,
+          "bytes": 6114.2
+        },
+        "cross": {
+          "n": 40,
+          "top1": 0,
+          "top5": 26,
+          "mrr": 0.2425,
+          "median_ms": 25.325,
+          "p95_ms": 31.478,
+          "mean_hits": 4.17,
+          "tokens": 1435.2,
+          "bytes": 5042.4
+        },
+        "definition": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 16.739,
+          "p95_ms": 21.65,
+          "mean_hits": 1.4,
+          "tokens": 451.3,
+          "bytes": 1493.5
+        },
+        "local": {
+          "n": 10,
+          "top1": 1,
+          "top5": 9,
+          "mrr": 0.4833,
+          "median_ms": 25.078,
+          "p95_ms": 32.913,
+          "mean_hits": 3.7,
+          "tokens": 1368.5,
+          "bytes": 4514.5
+        },
+        "usage": {
+          "n": 10,
+          "top1": 3,
+          "top5": 9,
+          "mrr": 0.5583,
+          "median_ms": 22.354,
+          "p95_ms": 38.804,
+          "mean_hits": 4.1,
+          "tokens": 1469.7,
+          "bytes": 5217.6
+        }
+      },
+      "corpus": {
+        "heldout": {
+          "n": 100,
+          "top1": 25,
+          "top5": 74,
+          "mrr": 0.4445,
+          "median_ms": 23.715,
+          "p95_ms": 31.809,
+          "mean_hits": 4.09,
+          "tokens": 1419.5,
+          "bytes": 4973.8
+        }
+      },
+      "vs_base": {
+        "gains": [],
+        "losses": [
+          "heldout/73",
+          "heldout/82",
+          "heldout/86",
+          "heldout/96"
+        ],
+        "ci_pp": [
+          -8.0,
+          -1.0
+        ],
+        "paired_median_ms": 0.393
+      }
+    },
+    "base": {
+      "n": 100,
+      "top1": 25,
+      "top5": 78,
+      "mrr": 0.459,
+      "median_ms": 23.599,
+      "p95_ms": 30.891,
+      "mean_hits": 5,
+      "tokens": 1734.2,
+      "bytes": 6062.5,
+      "kind": {
+        "behavior": {
+          "n": 30,
+          "top1": 11,
+          "top5": 20,
+          "mrr": 0.4778,
+          "median_ms": 21.847,
+          "p95_ms": 31.115,
+          "mean_hits": 5,
+          "tokens": 1721.5,
+          "bytes": 6114.2
+        },
+        "cross": {
+          "n": 40,
+          "top1": 0,
+          "top5": 30,
+          "mrr": 0.2787,
+          "median_ms": 25.277,
+          "p95_ms": 29.57,
+          "mean_hits": 5,
+          "tokens": 1735.8,
+          "bytes": 6094.1
+        },
+        "definition": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 15.433,
+          "p95_ms": 35.169,
+          "mean_hits": 5,
+          "tokens": 1662,
+          "bytes": 5695.9
+        },
+        "local": {
+          "n": 10,
+          "top1": 1,
+          "top5": 9,
+          "mrr": 0.4833,
+          "median_ms": 22.703,
+          "p95_ms": 31.817,
+          "mean_hits": 5,
+          "tokens": 1748.7,
+          "bytes": 5858.5
+        },
+        "usage": {
+          "n": 10,
+          "top1": 3,
+          "top5": 9,
+          "mrr": 0.5583,
+          "median_ms": 23.29,
+          "p95_ms": 29.377,
+          "mean_hits": 5,
+          "tokens": 1823,
+          "bytes": 6351.6
+        }
+      },
+      "corpus": {
+        "heldout": {
+          "n": 100,
+          "top1": 25,
+          "top5": 78,
+          "mrr": 0.459,
+          "median_ms": 23.599,
+          "p95_ms": 30.891,
+          "mean_hits": 5,
+          "tokens": 1734.2,
+          "bytes": 6062.5
+        }
+      }
+    },
+    "both": {
+      "n": 100,
+      "top1": 26,
+      "top5": 85,
+      "mrr": 0.5317,
+      "median_ms": 23.771,
+      "p95_ms": 30.861,
+      "mean_hits": 3.73,
+      "tokens": 1292.0,
+      "bytes": 4513.7,
+      "kind": {
+        "behavior": {
+          "n": 30,
+          "top1": 8,
+          "top5": 19,
+          "mrr": 0.3944,
+          "median_ms": 21.655,
+          "p95_ms": 30.363,
+          "mean_hits": 5,
+          "tokens": 1699.4,
+          "bytes": 6050.7
+        },
+        "cross": {
+          "n": 40,
+          "top1": 0,
+          "top5": 38,
+          "mrr": 0.4708,
+          "median_ms": 25.476,
+          "p95_ms": 31.615,
+          "mean_hits": 3.4,
+          "tokens": 1173.2,
+          "bytes": 4101.6
+        },
+        "definition": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 14.676,
+          "p95_ms": 22.451,
+          "mean_hits": 1.6,
+          "tokens": 534.8,
+          "bytes": 1777.6
+        },
+        "local": {
+          "n": 10,
+          "top1": 1,
+          "top5": 9,
+          "mrr": 0.4667,
+          "median_ms": 26.761,
+          "p95_ms": 33.955,
+          "mean_hits": 3.7,
+          "tokens": 1358.6,
+          "bytes": 4471.5
+        },
+        "usage": {
+          "n": 10,
+          "top1": 7,
+          "top5": 9,
+          "mrr": 0.7833,
+          "median_ms": 21.043,
+          "p95_ms": 27.023,
+          "mean_hits": 3.4,
+          "tokens": 1235.8,
+          "bytes": 4328.9
+        }
+      },
+      "corpus": {
+        "heldout": {
+          "n": 100,
+          "top1": 26,
+          "top5": 85,
+          "mrr": 0.5317,
+          "median_ms": 23.771,
+          "p95_ms": 30.861,
+          "mean_hits": 3.73,
+          "tokens": 1292.0,
+          "bytes": 4513.7
+        }
+      },
+      "vs_base": {
+        "gains": [
+          "heldout/62",
+          "heldout/63",
+          "heldout/65",
+          "heldout/81",
+          "heldout/83",
+          "heldout/89",
+          "heldout/90",
+          "heldout/92"
+        ],
+        "losses": [
+          "heldout/44"
+        ],
+        "ci_pp": [
+          2.0,
+          13.0
+        ],
+        "paired_median_ms": -0.085
+      },
+      "vs_graph": {
+        "gains": [],
+        "losses": [],
+        "ci_pp": [
+          0.0,
+          0.0
+        ],
+        "paired_median_ms": -0.347
+      },
+      "vs_adaptive": {
+        "gains": [
+          "heldout/62",
+          "heldout/63",
+          "heldout/65",
+          "heldout/73",
+          "heldout/81",
+          "heldout/82",
+          "heldout/83",
+          "heldout/86",
+          "heldout/89",
+          "heldout/90",
+          "heldout/92",
+          "heldout/96"
+        ],
+        "losses": [
+          "heldout/44"
+        ],
+        "ci_pp": [
+          5.0,
+          18.0
+        ],
+        "paired_median_ms": -0.017
+      }
+    },
+    "graph": {
+      "n": 100,
+      "top1": 26,
+      "top5": 85,
+      "mrr": 0.5317,
+      "median_ms": 24.208,
+      "p95_ms": 32.008,
+      "mean_hits": 5,
+      "tokens": 1731.4,
+      "bytes": 6044.7,
+      "kind": {
+        "behavior": {
+          "n": 30,
+          "top1": 8,
+          "top5": 19,
+          "mrr": 0.3944,
+          "median_ms": 21.657,
+          "p95_ms": 28.953,
+          "mean_hits": 5,
+          "tokens": 1699.4,
+          "bytes": 6050.7
+        },
+        "cross": {
+          "n": 40,
+          "top1": 0,
+          "top5": 38,
+          "mrr": 0.4708,
+          "median_ms": 26.064,
+          "p95_ms": 32.246,
+          "mean_hits": 5,
+          "tokens": 1741.5,
+          "bytes": 6098.6
+        },
+        "definition": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 14.699,
+          "p95_ms": 26.028,
+          "mean_hits": 5,
+          "tokens": 1687.9,
+          "bytes": 5780.9
+        },
+        "local": {
+          "n": 10,
+          "top1": 1,
+          "top5": 9,
+          "mrr": 0.4667,
+          "median_ms": 24.208,
+          "p95_ms": 27.666,
+          "mean_hits": 5,
+          "tokens": 1740.7,
+          "bytes": 5820.4
+        },
+        "usage": {
+          "n": 10,
+          "top1": 7,
+          "top5": 9,
+          "mrr": 0.7833,
+          "median_ms": 23.418,
+          "p95_ms": 59.319,
+          "mean_hits": 5,
+          "tokens": 1821.4,
+          "bytes": 6299.4
+        }
+      },
+      "corpus": {
+        "heldout": {
+          "n": 100,
+          "top1": 26,
+          "top5": 85,
+          "mrr": 0.5317,
+          "median_ms": 24.208,
+          "p95_ms": 32.008,
+          "mean_hits": 5,
+          "tokens": 1731.4,
+          "bytes": 6044.7
+        }
+      },
+      "vs_base": {
+        "gains": [
+          "heldout/62",
+          "heldout/63",
+          "heldout/65",
+          "heldout/81",
+          "heldout/83",
+          "heldout/89",
+          "heldout/90",
+          "heldout/92"
+        ],
+        "losses": [
+          "heldout/44"
+        ],
+        "ci_pp": [
+          2.0,
+          13.0
+        ],
+        "paired_median_ms": 0.401
+      }
+    }
+  },
+  "previous": {
+    "adaptive": {
+      "n": 360,
+      "top1": 142,
+      "top5": 295,
+      "mrr": 0.571,
+      "median_ms": 21.253,
+      "p95_ms": 32.096,
+      "mean_hits": 3.9,
+      "tokens": 1362.7,
+      "bytes": 4718.7,
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 94,
+          "mrr": 0.4273,
+          "median_ms": 23.103,
+          "p95_ms": 32.096,
+          "mean_hits": 5,
+          "tokens": 1741.3,
+          "bytes": 6169.4
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 16.863,
+          "p95_ms": 20.926,
+          "mean_hits": 1.69,
+          "tokens": 583.5,
+          "bytes": 1945.1
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 91,
+          "mrr": 0.4168,
+          "median_ms": 25.554,
+          "p95_ms": 34.976,
+          "mean_hits": 3.92,
+          "tokens": 1361.8,
+          "bytes": 4699.5
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 16.646,
+          "p95_ms": 18.392,
+          "mean_hits": 3,
+          "tokens": 1384.9,
+          "bytes": 3864.3
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 45,
+          "mrr": 0.7947,
+          "median_ms": 18.56,
+          "p95_ms": 22.746,
+          "mean_hits": 3.6,
+          "tokens": 1233.0,
+          "bytes": 4212.9
+        }
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 53,
+          "mrr": 0.7506,
+          "median_ms": 18.397,
+          "p95_ms": 26.318,
+          "mean_hits": 2.98,
+          "tokens": 1058.5,
+          "bytes": 3535.4
+        },
+        "p1": {
+          "n": 100,
+          "top1": 30,
+          "top5": 84,
+          "mrr": 0.5277,
+          "median_ms": 23.101,
+          "p95_ms": 34.976,
+          "mean_hits": 4.21,
+          "tokens": 1455.4,
+          "bytes": 5128.4
+        },
+        "p12": {
+          "n": 100,
+          "top1": 31,
+          "top5": 73,
+          "mrr": 0.4698,
+          "median_ms": 24.769,
+          "p95_ms": 32.266,
+          "mean_hits": 4.3,
+          "tokens": 1483.3,
+          "bytes": 5421.6
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 85,
+          "mrr": 0.6077,
+          "median_ms": 18.969,
+          "p95_ms": 26.687,
+          "mean_hits": 3.74,
+          "tokens": 1331.9,
+          "bytes": 4316.1
+        }
+      },
+      "vs_base": {
+        "gains": [],
+        "losses": [
+          "p1/65",
+          "p12/99",
+          "trees/73",
+          "trees/95"
+        ],
+        "ci_pp": [
+          -2.22,
+          -0.28
+        ],
+        "paired_median_ms": -0.022
+      }
+    },
+    "base": {
+      "n": 360,
+      "top1": 142,
+      "top5": 299,
+      "mrr": 0.5732,
+      "median_ms": 21.74,
+      "p95_ms": 30.348,
+      "mean_hits": 5,
+      "tokens": 1760.5,
+      "bytes": 6044.6,
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 94,
+          "mrr": 0.4273,
+          "median_ms": 23.25,
+          "p95_ms": 31.417,
+          "mean_hits": 5,
+          "tokens": 1741.8,
+          "bytes": 6171.1
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 16.819,
+          "p95_ms": 22.066,
+          "mean_hits": 5,
+          "tokens": 1791.7,
+          "bytes": 5935.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 93,
+          "mrr": 0.4203,
+          "median_ms": 24.972,
+          "p95_ms": 32.68,
+          "mean_hits": 5,
+          "tokens": 1743.2,
+          "bytes": 6024.7
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 16.296,
+          "p95_ms": 22.109,
+          "mean_hits": 5,
+          "tokens": 2240.7,
+          "bytes": 6363.8
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 47,
+          "mrr": 0.8027,
+          "median_ms": 18.749,
+          "p95_ms": 25.451,
+          "mean_hits": 5,
+          "tokens": 1718.2,
+          "bytes": 5817.7
+        }
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 53,
+          "mrr": 0.7506,
+          "median_ms": 18.891,
+          "p95_ms": 25.862,
+          "mean_hits": 5,
+          "tokens": 1735.3,
+          "bytes": 5786.2
+        },
+        "p1": {
+          "n": 100,
+          "top1": 30,
+          "top5": 85,
+          "mrr": 0.5297,
+          "median_ms": 24.365,
+          "p95_ms": 31.953,
+          "mean_hits": 5,
+          "tokens": 1739.4,
+          "bytes": 6114.7
+        },
+        "p12": {
+          "n": 100,
+          "top1": 31,
+          "top5": 74,
+          "mrr": 0.4718,
+          "median_ms": 23.651,
+          "p95_ms": 31.302,
+          "mean_hits": 5,
+          "tokens": 1731.5,
+          "bytes": 6330.4
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 87,
+          "mrr": 0.6117,
+          "median_ms": 19.559,
+          "p95_ms": 26.761,
+          "mean_hits": 5,
+          "tokens": 1825.6,
+          "bytes": 5843.8
+        }
+      }
+    },
+    "both": {
+      "n": 360,
+      "top1": 142,
+      "top5": 295,
+      "mrr": 0.571,
+      "median_ms": 21.392,
+      "p95_ms": 30.95,
+      "mean_hits": 3.9,
+      "tokens": 1362.4,
+      "bytes": 4718.5,
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 94,
+          "mrr": 0.4273,
+          "median_ms": 22.892,
+          "p95_ms": 31.749,
+          "mean_hits": 5,
+          "tokens": 1740.7,
+          "bytes": 6168.3
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 16.327,
+          "p95_ms": 20.664,
+          "mean_hits": 1.69,
+          "tokens": 583.5,
+          "bytes": 1945.1
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 91,
+          "mrr": 0.4168,
+          "median_ms": 25.009,
+          "p95_ms": 32.056,
+          "mean_hits": 3.92,
+          "tokens": 1361.8,
+          "bytes": 4699.5
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 16.607,
+          "p95_ms": 19.478,
+          "mean_hits": 3,
+          "tokens": 1384.9,
+          "bytes": 3864.3
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 45,
+          "mrr": 0.7947,
+          "median_ms": 19.311,
+          "p95_ms": 27.964,
+          "mean_hits": 3.6,
+          "tokens": 1232.2,
+          "bytes": 4214.0
+        }
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 53,
+          "mrr": 0.7506,
+          "median_ms": 19.139,
+          "p95_ms": 27.57,
+          "mean_hits": 2.98,
+          "tokens": 1058.5,
+          "bytes": 3535.4
+        },
+        "p1": {
+          "n": 100,
+          "top1": 31,
+          "top5": 84,
+          "mrr": 0.5343,
+          "median_ms": 23.51,
+          "p95_ms": 32.816,
+          "mean_hits": 4.21,
+          "tokens": 1454.3,
+          "bytes": 5128.1
+        },
+        "p12": {
+          "n": 100,
+          "top1": 30,
+          "top5": 73,
+          "mrr": 0.4632,
+          "median_ms": 24.504,
+          "p95_ms": 31.252,
+          "mean_hits": 4.3,
+          "tokens": 1483.2,
+          "bytes": 5420.9
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 85,
+          "mrr": 0.6077,
+          "median_ms": 19.387,
+          "p95_ms": 27.106,
+          "mean_hits": 3.74,
+          "tokens": 1331.9,
+          "bytes": 4316.1
+        }
+      },
+      "vs_base": {
+        "gains": [],
+        "losses": [
+          "p1/65",
+          "p12/99",
+          "trees/73",
+          "trees/95"
+        ],
+        "ci_pp": [
+          -2.22,
+          -0.28
+        ],
+        "paired_median_ms": -0.009
+      },
+      "vs_graph": {
+        "gains": [],
+        "losses": [
+          "p1/65",
+          "p12/99",
+          "trees/73",
+          "trees/95"
+        ],
+        "ci_pp": [
+          -2.22,
+          -0.28
+        ],
+        "paired_median_ms": -0.126
+      },
+      "vs_adaptive": {
+        "gains": [],
+        "losses": [],
+        "ci_pp": [
+          0.0,
+          0.0
+        ],
+        "paired_median_ms": -0.147
+      }
+    },
+    "graph": {
+      "n": 360,
+      "top1": 142,
+      "top5": 299,
+      "mrr": 0.5732,
+      "median_ms": 21.72,
+      "p95_ms": 30.855,
+      "mean_hits": 5,
+      "tokens": 1760.1,
+      "bytes": 6044.4,
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 94,
+          "mrr": 0.4273,
+          "median_ms": 22.734,
+          "p95_ms": 31.761,
+          "mean_hits": 5,
+          "tokens": 1741.2,
+          "bytes": 6169.9
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 16.327,
+          "p95_ms": 22.087,
+          "mean_hits": 5,
+          "tokens": 1791.7,
+          "bytes": 5935.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 93,
+          "mrr": 0.4203,
+          "median_ms": 24.953,
+          "p95_ms": 33.175,
+          "mean_hits": 5,
+          "tokens": 1743.2,
+          "bytes": 6024.7
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 16.189,
+          "p95_ms": 19.59,
+          "mean_hits": 5,
+          "tokens": 2240.7,
+          "bytes": 6363.8
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 47,
+          "mrr": 0.8027,
+          "median_ms": 19.218,
+          "p95_ms": 23.172,
+          "mean_hits": 5,
+          "tokens": 1717.3,
+          "bytes": 5818.9
+        }
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 53,
+          "mrr": 0.7506,
+          "median_ms": 18.389,
+          "p95_ms": 24.696,
+          "mean_hits": 5,
+          "tokens": 1735.3,
+          "bytes": 5786.2
+        },
+        "p1": {
+          "n": 100,
+          "top1": 31,
+          "top5": 85,
+          "mrr": 0.5363,
+          "median_ms": 24.497,
+          "p95_ms": 34.57,
+          "mean_hits": 5,
+          "tokens": 1738.3,
+          "bytes": 6114.5
+        },
+        "p12": {
+          "n": 100,
+          "top1": 30,
+          "top5": 74,
+          "mrr": 0.4652,
+          "median_ms": 23.83,
+          "p95_ms": 30.855,
+          "mean_hits": 5,
+          "tokens": 1731.4,
+          "bytes": 6329.8
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 87,
+          "mrr": 0.6117,
+          "median_ms": 19.832,
+          "p95_ms": 27.539,
+          "mean_hits": 5,
+          "tokens": 1825.6,
+          "bytes": 5843.8
+        }
+      },
+      "vs_base": {
+        "gains": [],
+        "losses": [],
+        "ci_pp": [
+          0.0,
+          0.0
+        ],
+        "paired_median_ms": 0.073
+      }
+    }
+  }
+}

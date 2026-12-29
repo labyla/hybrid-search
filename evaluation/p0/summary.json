@@ -1,0 +1,1155 @@
+{
+  "build_ms": [
+    67.35779088921845,
+    74.9507499858737,
+    84.05354199931026
+  ],
+  "metrics": {
+    "k10": {
+      "all": {
+        "n": 60,
+        "top1": 13,
+        "top5": 43,
+        "mrr": 0.4078,
+        "median_ms": 23.04,
+        "p95_ms": 32.933,
+        "mean_bytes": 7035.33,
+        "json_bytes": 8369.87,
+        "duplicate_bytes": 287.9,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.58,
+        "median_ms": 19.152,
+        "p95_ms": 26.901,
+        "mean_bytes": 6897.53,
+        "json_bytes": 8236.8,
+        "duplicate_bytes": 377.47,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 2,
+        "top5": 8,
+        "mrr": 0.4283,
+        "median_ms": 23.146,
+        "p95_ms": 30.528,
+        "mean_bytes": 6926.7,
+        "json_bytes": 8236.2,
+        "duplicate_bytes": 230.8,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 4,
+        "top5": 10,
+        "mrr": 0.6583,
+        "median_ms": 19.961,
+        "p95_ms": 27.379,
+        "mean_bytes": 7256.2,
+        "json_bytes": 8613.2,
+        "duplicate_bytes": 332.5,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 3,
+        "mrr": 0.1083,
+        "median_ms": 24.529,
+        "p95_ms": 30.826,
+        "mean_bytes": 7051.5,
+        "json_bytes": 8413.8,
+        "duplicate_bytes": 207.1,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 9,
+        "mrr": 0.2544,
+        "median_ms": 27.319,
+        "p95_ms": 47.262,
+        "mean_bytes": 7087.53,
+        "json_bytes": 8400.53,
+        "duplicate_bytes": 260.53,
+        "unstable": 0
+      }
+    },
+    "k100": {
+      "all": {
+        "n": 60,
+        "top1": 15,
+        "top5": 43,
+        "mrr": 0.4297,
+        "median_ms": 24.017000000000003,
+        "p95_ms": 36.261,
+        "mean_bytes": 7068.02,
+        "json_bytes": 8404.12,
+        "duplicate_bytes": 332.77,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.5889,
+        "median_ms": 20.603,
+        "p95_ms": 25.681,
+        "mean_bytes": 6897.53,
+        "json_bytes": 8238.53,
+        "duplicate_bytes": 416.2,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 2,
+        "top5": 7,
+        "mrr": 0.4083,
+        "median_ms": 24.4495,
+        "p95_ms": 36.882,
+        "mean_bytes": 6896.5,
+        "json_bytes": 8202.8,
+        "duplicate_bytes": 284.1,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 6,
+        "top5": 10,
+        "mrr": 0.7583,
+        "median_ms": 21.7745,
+        "p95_ms": 25.653,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8695.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1417,
+        "median_ms": 25.8395,
+        "p95_ms": 35.174,
+        "mean_bytes": 7126.8,
+        "json_bytes": 8488,
+        "duplicate_bytes": 350.1,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 9,
+        "mrr": 0.2578,
+        "median_ms": 26.626,
+        "p95_ms": 43.113,
+        "mean_bytes": 7133.93,
+        "json_bytes": 8453.47,
+        "duplicate_bytes": 271.67,
+        "unstable": 0
+      }
+    },
+    "k20": {
+      "all": {
+        "n": 60,
+        "top1": 15,
+        "top5": 44,
+        "mrr": 0.435,
+        "median_ms": 23.328,
+        "p95_ms": 36.995,
+        "mean_bytes": 7054.52,
+        "json_bytes": 8391.55,
+        "duplicate_bytes": 333.05,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.5889,
+        "median_ms": 19.401,
+        "p95_ms": 26.417,
+        "mean_bytes": 6897.6,
+        "json_bytes": 8237.13,
+        "duplicate_bytes": 403.13,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 3,
+        "top5": 7,
+        "mrr": 0.4583,
+        "median_ms": 24.433999999999997,
+        "p95_ms": 34.154,
+        "mean_bytes": 6859,
+        "json_bytes": 8162,
+        "duplicate_bytes": 293.8,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 5,
+        "top5": 10,
+        "mrr": 0.7083,
+        "median_ms": 22.311999999999998,
+        "p95_ms": 39.628,
+        "mean_bytes": 7334.8,
+        "json_bytes": 8697.9,
+        "duplicate_bytes": 334,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1417,
+        "median_ms": 24.707,
+        "p95_ms": 39.308,
+        "mean_bytes": 7128.1,
+        "json_bytes": 8491.4,
+        "duplicate_bytes": 349,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 10,
+        "mrr": 0.2789,
+        "median_ms": 26.218,
+        "p95_ms": 36.995,
+        "mean_bytes": 7105.87,
+        "json_bytes": 8428.2,
+        "duplicate_bytes": 277.87,
+        "unstable": 0
+      }
+    },
+    "k30": {
+      "all": {
+        "n": 60,
+        "top1": 16,
+        "top5": 43,
+        "mrr": 0.4408,
+        "median_ms": 22.816000000000003,
+        "p95_ms": 33.728,
+        "mean_bytes": 7068.9,
+        "json_bytes": 8404.17,
+        "duplicate_bytes": 328.58,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.5889,
+        "median_ms": 18.187,
+        "p95_ms": 24.277,
+        "mean_bytes": 6897.47,
+        "json_bytes": 8233.73,
+        "duplicate_bytes": 403.13,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 3,
+        "top5": 7,
+        "mrr": 0.4583,
+        "median_ms": 22.816000000000003,
+        "p95_ms": 30.293,
+        "mean_bytes": 6892.5,
+        "json_bytes": 8198.2,
+        "duplicate_bytes": 278.4,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 6,
+        "top5": 10,
+        "mrr": 0.7583,
+        "median_ms": 21.5575,
+        "p95_ms": 32.294,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8695.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1417,
+        "median_ms": 28.5335,
+        "p95_ms": 33.728,
+        "mean_bytes": 7126.8,
+        "json_bytes": 8488,
+        "duplicate_bytes": 350.1,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 9,
+        "mrr": 0.2689,
+        "median_ms": 25.703,
+        "p95_ms": 42.813,
+        "mean_bytes": 7140.2,
+        "json_bytes": 8461.53,
+        "duplicate_bytes": 271.8,
+        "unstable": 0
+      }
+    },
+    "k30-l": {
+      "all": {
+        "n": 60,
+        "top1": 20,
+        "top5": 50,
+        "mrr": 0.5469,
+        "median_ms": 22.4285,
+        "p95_ms": 31.884,
+        "mean_bytes": 7076.7,
+        "json_bytes": 8393.63,
+        "duplicate_bytes": 330.5,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 2,
+        "top5": 15,
+        "mrr": 0.5556,
+        "median_ms": 18.014,
+        "p95_ms": 26.499,
+        "mean_bytes": 6902.93,
+        "json_bytes": 8221.67,
+        "duplicate_bytes": 393.07,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 23.672,
+        "p95_ms": 29.851,
+        "mean_bytes": 6908.6,
+        "json_bytes": 8189.2,
+        "duplicate_bytes": 291.3,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 6,
+        "top5": 10,
+        "mrr": 0.7583,
+        "median_ms": 20.198999999999998,
+        "p95_ms": 22.969,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8695.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1,
+        "median_ms": 25.246499999999997,
+        "p95_ms": 40.901,
+        "mean_bytes": 7210.4,
+        "json_bytes": 8547,
+        "duplicate_bytes": 369.5,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 2,
+        "top5": 11,
+        "mrr": 0.3933,
+        "median_ms": 25.32,
+        "p95_ms": 45.599,
+        "mean_bytes": 7099.47,
+        "json_bytes": 8398.13,
+        "duplicate_bytes": 268,
+        "unstable": 0
+      }
+    },
+    "k30-s": {
+      "all": {
+        "n": 60,
+        "top1": 35,
+        "top5": 48,
+        "mrr": 0.6672,
+        "median_ms": 23.055500000000002,
+        "p95_ms": 33.187,
+        "mean_bytes": 7061.72,
+        "json_bytes": 8382.85,
+        "duplicate_bytes": 315.72,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 15,
+        "top5": 15,
+        "mrr": 1.0,
+        "median_ms": 18.568,
+        "p95_ms": 24.889,
+        "mean_bytes": 6902.93,
+        "json_bytes": 8228.73,
+        "duplicate_bytes": 393.07,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 22.381500000000003,
+        "p95_ms": 24.99,
+        "mean_bytes": 6897.9,
+        "json_bytes": 8188.4,
+        "duplicate_bytes": 273.5,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 20.7435,
+        "p95_ms": 23.639,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8680.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.12,
+        "median_ms": 25.786,
+        "p95_ms": 34.726,
+        "mean_bytes": 7146.7,
+        "json_bytes": 8500.4,
+        "duplicate_bytes": 277.5,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 0,
+        "top5": 9,
+        "mrr": 0.2556,
+        "median_ms": 28.587,
+        "p95_ms": 43.714,
+        "mean_bytes": 7089.13,
+        "json_bytes": 8389.53,
+        "duplicate_bytes": 282.07,
+        "unstable": 0
+      }
+    },
+    "k30-s-l": {
+      "all": {
+        "n": 60,
+        "top1": 35,
+        "top5": 49,
+        "mrr": 0.6789,
+        "median_ms": 23.466,
+        "p95_ms": 33.608,
+        "mean_bytes": 7065.43,
+        "json_bytes": 8379.6,
+        "duplicate_bytes": 319.25,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 15,
+        "top5": 15,
+        "mrr": 1.0,
+        "median_ms": 17.359,
+        "p95_ms": 26.521,
+        "mean_bytes": 6902.93,
+        "json_bytes": 8228.73,
+        "duplicate_bytes": 393.07,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 23.1965,
+        "p95_ms": 34.681,
+        "mean_bytes": 6908.6,
+        "json_bytes": 8189.2,
+        "duplicate_bytes": 291.3,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 19.822000000000003,
+        "p95_ms": 24.247,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8680.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1033,
+        "median_ms": 25.9595,
+        "p95_ms": 33.608,
+        "mean_bytes": 7215.2,
+        "json_bytes": 8556.7,
+        "duplicate_bytes": 281.8,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 0,
+        "top5": 10,
+        "mrr": 0.3133,
+        "median_ms": 25.988,
+        "p95_ms": 34.905,
+        "mean_bytes": 7051.2,
+        "json_bytes": 8338.47,
+        "duplicate_bytes": 281.47,
+        "unstable": 0
+      }
+    },
+    "k5": {
+      "all": {
+        "n": 60,
+        "top1": 14,
+        "top5": 45,
+        "mrr": 0.4314,
+        "median_ms": 21.903,
+        "p95_ms": 34.195,
+        "mean_bytes": 7038.42,
+        "json_bytes": 8372.1,
+        "duplicate_bytes": 315.95,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.5944,
+        "median_ms": 18.812,
+        "p95_ms": 26.942,
+        "mean_bytes": 6811.87,
+        "json_bytes": 8144.47,
+        "duplicate_bytes": 374.93,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 2,
+        "top5": 8,
+        "mrr": 0.4117,
+        "median_ms": 23.9175,
+        "p95_ms": 31.635,
+        "mean_bytes": 6941.2,
+        "json_bytes": 8250.6,
+        "duplicate_bytes": 327.6,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 4,
+        "top5": 10,
+        "mrr": 0.6667,
+        "median_ms": 19.445,
+        "p95_ms": 28.126,
+        "mean_bytes": 7366.8,
+        "json_bytes": 8715.6,
+        "duplicate_bytes": 341.3,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 1,
+        "top5": 5,
+        "mrr": 0.2283,
+        "median_ms": 24.5625,
+        "p95_ms": 38.83,
+        "mean_bytes": 7032.2,
+        "json_bytes": 8390.7,
+        "duplicate_bytes": 226,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 9,
+        "mrr": 0.26,
+        "median_ms": 22.771,
+        "p95_ms": 34.295,
+        "mean_bytes": 7115,
+        "json_bytes": 8439.33,
+        "duplicate_bytes": 292.27,
+        "unstable": 0
+      }
+    },
+    "k5-l": {
+      "all": {
+        "n": 60,
+        "top1": 18,
+        "top5": 47,
+        "mrr": 0.5053,
+        "median_ms": 22.996000000000002,
+        "p95_ms": 34.463,
+        "mean_bytes": 7067.65,
+        "json_bytes": 8387.13,
+        "duplicate_bytes": 311.78,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 3,
+        "top5": 15,
+        "mrr": 0.5833,
+        "median_ms": 18.382,
+        "p95_ms": 28.713,
+        "mean_bytes": 6877.8,
+        "json_bytes": 8197.2,
+        "duplicate_bytes": 357.73,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 8,
+        "top5": 8,
+        "mrr": 0.8,
+        "median_ms": 22.2405,
+        "p95_ms": 38.997,
+        "mean_bytes": 6946.4,
+        "json_bytes": 8230.1,
+        "duplicate_bytes": 317.6,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 4,
+        "top5": 10,
+        "mrr": 0.6667,
+        "median_ms": 20.8645,
+        "p95_ms": 27.742,
+        "mean_bytes": 7366.8,
+        "json_bytes": 8715.6,
+        "duplicate_bytes": 341.3,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 1,
+        "top5": 5,
+        "mrr": 0.195,
+        "median_ms": 24.7295,
+        "p95_ms": 32.769,
+        "mean_bytes": 7098.4,
+        "json_bytes": 8436.8,
+        "duplicate_bytes": 246,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 2,
+        "top5": 9,
+        "mrr": 0.33,
+        "median_ms": 26.504,
+        "p95_ms": 40.035,
+        "mean_bytes": 7118.4,
+        "json_bytes": 8429.67,
+        "duplicate_bytes": 286.13,
+        "unstable": 0
+      }
+    },
+    "k5-s": {
+      "all": {
+        "n": 60,
+        "top1": 36,
+        "top5": 49,
+        "mrr": 0.6808,
+        "median_ms": 22.892,
+        "p95_ms": 33.531,
+        "mean_bytes": 7054.15,
+        "json_bytes": 8376.5,
+        "duplicate_bytes": 292.08,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 15,
+        "top5": 15,
+        "mrr": 1.0,
+        "median_ms": 20.323,
+        "p95_ms": 32.343,
+        "mean_bytes": 6877.8,
+        "json_bytes": 8203.27,
+        "duplicate_bytes": 357.73,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 24.2175,
+        "p95_ms": 42.304,
+        "mean_bytes": 6933.3,
+        "json_bytes": 8225.8,
+        "duplicate_bytes": 261.9,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 20.3465,
+        "p95_ms": 24.346,
+        "mean_bytes": 7366.8,
+        "json_bytes": 8700.6,
+        "duplicate_bytes": 341.3,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 1,
+        "top5": 5,
+        "mrr": 0.2067,
+        "median_ms": 26.8245,
+        "p95_ms": 33.531,
+        "mean_bytes": 7052.7,
+        "json_bytes": 8400.7,
+        "duplicate_bytes": 195.2,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 0,
+        "top5": 9,
+        "mrr": 0.2522,
+        "median_ms": 24.594,
+        "p95_ms": 36.608,
+        "mean_bytes": 7103.6,
+        "json_bytes": 8418,
+        "duplicate_bytes": 278.33,
+        "unstable": 0
+      }
+    },
+    "k5-s-l": {
+      "all": {
+        "n": 60,
+        "top1": 36,
+        "top5": 50,
+        "mrr": 0.6956,
+        "median_ms": 22.9845,
+        "p95_ms": 33.457,
+        "mean_bytes": 7059.03,
+        "json_bytes": 8374.58,
+        "duplicate_bytes": 286.25,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 15,
+        "top5": 15,
+        "mrr": 1.0,
+        "median_ms": 17.997,
+        "p95_ms": 24.197,
+        "mean_bytes": 6877.8,
+        "json_bytes": 8203.27,
+        "duplicate_bytes": 357.73,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 23.4015,
+        "p95_ms": 34.005,
+        "mean_bytes": 6938.5,
+        "json_bytes": 8214.7,
+        "duplicate_bytes": 251.9,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 10,
+        "top5": 10,
+        "mrr": 1.0,
+        "median_ms": 17.244999999999997,
+        "p95_ms": 23.483,
+        "mean_bytes": 7366.8,
+        "json_bytes": 8700.6,
+        "duplicate_bytes": 341.3,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 1,
+        "top5": 5,
+        "mrr": 0.1983,
+        "median_ms": 26.88,
+        "p95_ms": 38.743,
+        "mean_bytes": 7120.6,
+        "json_bytes": 8461,
+        "duplicate_bytes": 185,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 0,
+        "top5": 10,
+        "mrr": 0.3167,
+        "median_ms": 27.193,
+        "p95_ms": 33.545,
+        "mean_bytes": 7074.4,
+        "json_bytes": 8377.53,
+        "duplicate_bytes": 268.47,
+        "unstable": 0
+      }
+    },
+    "k50": {
+      "all": {
+        "n": 60,
+        "top1": 16,
+        "top5": 43,
+        "mrr": 0.4381,
+        "median_ms": 24.079,
+        "p95_ms": 34.555,
+        "mean_bytes": 7069.58,
+        "json_bytes": 8406.15,
+        "duplicate_bytes": 332.8,
+        "unstable": 0
+      },
+      "definition": {
+        "n": 15,
+        "top1": 6,
+        "top5": 13,
+        "mrr": 0.5889,
+        "median_ms": 18.818,
+        "p95_ms": 29.585,
+        "mean_bytes": 6897.53,
+        "json_bytes": 8238.6,
+        "duplicate_bytes": 416.2,
+        "unstable": 0
+      },
+      "usage": {
+        "n": 10,
+        "top1": 3,
+        "top5": 7,
+        "mrr": 0.4583,
+        "median_ms": 25.081000000000003,
+        "p95_ms": 38.704,
+        "mean_bytes": 6896.5,
+        "json_bytes": 8202.8,
+        "duplicate_bytes": 284.1,
+        "unstable": 0
+      },
+      "test": {
+        "n": 10,
+        "top1": 6,
+        "top5": 10,
+        "mrr": 0.7583,
+        "median_ms": 17.750500000000002,
+        "p95_ms": 26.729,
+        "mean_bytes": 7337.6,
+        "json_bytes": 8695.9,
+        "duplicate_bytes": 330.6,
+        "unstable": 0
+      },
+      "behavior": {
+        "n": 10,
+        "top1": 0,
+        "top5": 4,
+        "mrr": 0.1417,
+        "median_ms": 25.168999999999997,
+        "p95_ms": 42.199,
+        "mean_bytes": 7126.8,
+        "json_bytes": 8488,
+        "duplicate_bytes": 350.1,
+        "unstable": 0
+      },
+      "pair": {
+        "n": 15,
+        "top1": 1,
+        "top5": 9,
+        "mrr": 0.2578,
+        "median_ms": 25.613,
+        "p95_ms": 37.733,
+        "mean_bytes": 7140.2,
+        "json_bytes": 8461.53,
+        "duplicate_bytes": 271.8,
+        "unstable": 0
+      }
+    }
+  },
+  "paired": {
+    "k10 vs k5": {
+      "gained": [
+        33,
+        53
+      ],
+      "lost": [
+        32,
+        41,
+        42,
+        56
+      ],
+      "ci95": [
+        -0.1167,
+        0.05
+      ],
+      "paired_ms": 0.122
+    },
+    "k100 vs k5": {
+      "gained": [
+        33,
+        53
+      ],
+      "lost": [
+        26,
+        27,
+        42,
+        56
+      ],
+      "ci95": [
+        -0.1167,
+        0.05
+      ],
+      "paired_ms": 1.589
+    },
+    "k20 vs k5": {
+      "gained": [
+        33,
+        47,
+        53
+      ],
+      "lost": [
+        26,
+        27,
+        42,
+        56
+      ],
+      "ci95": [
+        -0.1,
+        0.0667
+      ],
+      "paired_ms": 0.628
+    },
+    "k30 vs k5": {
+      "gained": [
+        33,
+        53
+      ],
+      "lost": [
+        26,
+        27,
+        42,
+        56
+      ],
+      "ci95": [
+        -0.1167,
+        0.05
+      ],
+      "paired_ms": 1.261
+    },
+    "k30-l vs k5": {
+      "gained": [
+        3,
+        6,
+        30,
+        33,
+        47,
+        51,
+        53
+      ],
+      "lost": [
+        42,
+        56
+      ],
+      "ci95": [
+        -0.0167,
+        0.1833
+      ],
+      "paired_ms": 0.707
+    },
+    "k30-s vs k5": {
+      "gained": [
+        3,
+        6,
+        30,
+        33,
+        51,
+        53
+      ],
+      "lost": [
+        42,
+        56,
+        59
+      ],
+      "ci95": [
+        -0.05,
+        0.15
+      ],
+      "paired_ms": 0.572
+    },
+    "k30-s-l vs k5": {
+      "gained": [
+        3,
+        6,
+        30,
+        33,
+        47,
+        51,
+        53
+      ],
+      "lost": [
+        42,
+        56,
+        59
+      ],
+      "ci95": [
+        -0.0333,
+        0.1667
+      ],
+      "paired_ms": 1.234
+    },
+    "k5-l vs k5": {
+      "gained": [
+        3,
+        6,
+        53
+      ],
+      "lost": [
+        58
+      ],
+      "ci95": [
+        -0.0333,
+        0.1
+      ],
+      "paired_ms": 0.494
+    },
+    "k5-s vs k5": {
+      "gained": [
+        3,
+        6,
+        30,
+        33,
+        51
+      ],
+      "lost": [
+        59
+      ],
+      "ci95": [
+        0.0,
+        0.15
+      ],
+      "paired_ms": 1.14
+    },
+    "k5-s-l vs k5": {
+      "gained": [
+        3,
+        6,
+        30,
+        33,
+        47,
+        51,
+        53
+      ],
+      "lost": [
+        58,
+        59
+      ],
+      "ci95": [
+        -0.0167,
+        0.1833
+      ],
+      "paired_ms": 0.7
+    },
+    "k50 vs k5": {
+      "gained": [
+        33,
+        53
+      ],
+      "lost": [
+        26,
+        27,
+        42,
+        56
+      ],
+      "ci95": [
+        -0.1167,
+        0.05
+      ],
+      "paired_ms": 0.99
+    },
+    "k30-s vs k30": {
+      "gained": [
+        3,
+        6,
+        26,
+        27,
+        30,
+        51
+      ],
+      "lost": [
+        59
+      ],
+      "ci95": [
+        0.0,
+        0.1667
+      ],
+      "paired_ms": 0.071
+    },
+    "k30-s-l vs k30-s": {
+      "gained": [
+        47
+      ],
+      "lost": [],
+      "ci95": [
+        0.0,
+        0.05
+      ],
+      "paired_ms": 0.007
+    },
+    "k5-s-l vs k5-s": {
+      "gained": [
+        47,
+        53
+      ],
+      "lost": [
+        58
+      ],
+      "ci95": [
+        -0.0333,
+        0.0667
+      ],
+      "paired_ms": -0.338
+    },
+    "k30-s-l vs k5-s-l": {
+      "gained": [
+        58
+      ],
+      "lost": [
+        42,
+        56
+      ],
+      "ci95": [
+        -0.0667,
+        0.0333
+      ],
+      "paired_ms": 0.097
+    }
+  }
+}

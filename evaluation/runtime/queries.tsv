@@ -1,0 +1,100 @@
+definition	Find definition of _unpack_tarfile in shutil	shutil.py:1271
+definition	Find definition of register_archive_format in shutil	shutil.py:1092
+definition	Find definition of fnmatch in fnmatch	fnmatch.py:19
+definition	Find definition of _iglob in glob	glob.py:90
+definition	Find definition of _make_tarball in shutil	shutil.py:930
+definition	Find definition of _ZipDecrypter in zipfile	zipfile/__init__.py:656
+definition	Find definition of _gettempdir in tempfile	tempfile.py:298
+definition	Find definition of _get_default_tempdir in tempfile	tempfile.py:184
+definition	Find definition of translate in fnmatch	fnmatch.py:74
+definition	Find definition of _islink in shutil	shutil.py:227
+definition	Find definition of _get_filtered_attrs in tarfile	tarfile.py:770
+definition	Find definition of main in zipfile	zipfile/__init__.py:2300
+definition	Find definition of _dont_follow_symlinks in tempfile	tempfile.py:269
+definition	Find definition of iglob in glob	glob.py:46
+definition	Find definition of _do_cmp in filecmp	filecmp.py:75
+definition	Find definition of data_filter in tarfile	tarfile.py:847
+definition	Find definition of calc_chksums in tarfile	tarfile.py:224
+definition	Find definition of _lexists in glob	glob.py:229
+definition	Find definition of move in shutil	shutil.py:814
+definition	Find definition of _isrecursive in glob	glob.py:270
+definition	Find definition of _unpack_zipfile in shutil	shutil.py:1241
+definition	Find definition of _fastcopy_fcopyfile in shutil	shutil.py:92
+definition	Find definition of _iterdir in glob	glob.py:179
+definition	Find definition of main in tarfile	tarfile.py:2995
+definition	Find definition of _cmp in filecmp	filecmp.py:292
+call	Where does copyfile call _stat?	shutil.py:245
+call	Where does _listdir call _iterdir?	glob.py:214
+call	Where does move call _basename?	shutil.py:851
+call	Where does _glob2 call _isdir?	glob.py:172
+call	Where does glob1 call _glob1?	glob.py:165
+call	Where does data_filter call _get_filtered_attrs?	tarfile.py:848
+call	Where does _rlistdir call _join?	glob.py:226
+call	Where does decompress call _read_gzip_header?	gzip.py:624
+call	Where does _read_gzip_header call _read_exact?	gzip.py:483
+call	Where does _iglob call _glob2?	glob.py:105
+call	Where does gettempdir call _gettempdir?	tempfile.py:312
+call	Where does which call _win_path_needs_curdir?	shutil.py:1545
+call	Where does copytree call _copytree?	shutil.py:593
+call	Where does fnmatch call fnmatchcase?	fnmatch.py:36
+call	Where does mkdtemp call _sanitize_params?	tempfile.py:370
+call	Where does gettempdirb call _gettempdir?	tempfile.py:316
+call	Where does _sanitize_params call gettempdirb?	tempfile.py:129
+call	Where does copyfile call _copyfileobj_readinto?	shutil.py:280
+call	Where does copyfile call _samefile?	shutil.py:239
+call	Where does _rlistdir call _ishidden?	glob.py:221
+call	Where does _check_zipfile call _EndRecData?	zipfile/__init__.py:230
+call	Where does _resetperms call _dont_follow_symlinks?	tempfile.py:282
+call	Where does copy2 call copystat?	shutil.py:469
+call	Where does _make_tarball call _get_uid?	shutil.py:974
+call	Where does mkstemp call _mkstemp_inner?	tempfile.py:354
+pair	Where does _glob0 call _lexists and where is it defined?	glob.py:143 glob.py:229
+pair	Where does which call _access_check and where is it defined?	shutil.py:1581 shutil.py:1488
+pair	Where does copy2 call copystat and where is it defined?	shutil.py:469 shutil.py:348
+pair	Where does move call rmtree and where is it defined?	shutil.py:874 shutil.py:714
+pair	Where does chown call _get_gid and where is it defined?	shutil.py:1432 shutil.py:894
+pair	Where does fnmatch call fnmatchcase and where is it defined?	fnmatch.py:36 fnmatch.py:64
+pair	Where does _gettempdir call _get_default_tempdir and where is it defined?	tempfile.py:305 tempfile.py:184
+pair	Where does is_zipfile call _check_zipfile and where is it defined?	zipfile/__init__.py:247 zipfile/__init__.py:228
+pair	Where does _cmp call cmp and where is it defined?	filecmp.py:294 filecmp.py:30
+pair	Where does _is_immutable call _stat and where is it defined?	shutil.py:890 shutil.py:224
+pair	Where does data_filter call _get_filtered_attrs and where is it defined?	tarfile.py:848 tarfile.py:770
+pair	Where does _copytree call copytree and where is it defined?	shutil.py:523 shutil.py:550
+pair	Where does mkstemp call _mkstemp_inner and where is it defined?	tempfile.py:354 tempfile.py:242
+pair	Where does mktemp call _exists and where is it defined?	tempfile.py:426 tempfile.py:77
+pair	Where does _listdir call _iterdir and where is it defined?	glob.py:214 glob.py:179
+pair	Where does _copytree call copystat and where is it defined?	shutil.py:516 shutil.py:348
+pair	Where does _make_tarball call _get_gid and where is it defined?	shutil.py:975 shutil.py:894
+pair	Where does copyfile call copyfileobj and where is it defined?	shutil.py:283 shutil.py:196
+pair	Where does _check_zipfile call _EndRecData and where is it defined?	zipfile/__init__.py:230 zipfile/__init__.py:312
+pair	Where does cmp call _do_cmp and where is it defined?	filecmp.py:64 filecmp.py:75
+pair	Where does _sanitize_params call _infer_return_type and where is it defined?	tempfile.py:117 tempfile.py:86
+pair	Where does _iglob call _isrecursive and where is it defined?	glob.py:120 glob.py:270
+pair	Where does cmp call _sig and where is it defined?	filecmp.py:54 filecmp.py:70
+pair	Where does _sanitize_params call gettempdirb and where is it defined?	tempfile.py:129 tempfile.py:314
+pair	Where does _rlistdir call _listdir and where is it defined?	glob.py:219 glob.py:213
+behavior	Compress data in one shot and return the compressed string.	gzip.py:600
+behavior	Checks what gets registered as an unpacker.	shutil.py:1191
+behavior	Common setup sequence for all user-callable interfaces.	tempfile.py:228
+behavior	Terminate the file name at the first null byte and	zipfile/__init__.py:371
+behavior	Return data from the "End of Central Directory" record, or None.	zipfile/__init__.py:312
+behavior	Registers an archive format.	shutil.py:1092
+behavior	Compress a block of data.	lzma.py:327
+behavior	Returns a gid, given a group name.	shutil.py:894
+behavior	Create a (possibly compressed) tar file from all the files under	shutil.py:930
+behavior	Copy mode bits from src to dst.	shutil.py:294
+behavior	Escape all special characters.	glob.py:276
+behavior	Decompress a gzip compressed string in one shot.	gzip.py:617
+behavior	Copy data from one regular mmap-like fd to another by using	shutil.py:112
+behavior	Returns a list of supported formats for archiving and unarchiving.	shutil.py:1082
+behavior	Generate a list of candidate temporary directories which	tempfile.py:157
+behavior	Common parameter processing for most APIs in this module.	tempfile.py:115
+behavior	Copy data and mode bits ("cp src dst"). Return the file's destination.	shutil.py:414
+behavior	User-callable function to create and return a unique temporary	tempfile.py:357
+behavior	copy data from file-like object fsrc to file-like object fdst	shutil.py:196
+behavior	Read the ZIP64 end-of-archive records and use that to update endrec	zipfile/__init__.py:252
+behavior	Calculate the default directory to use for temporary files.	tempfile.py:184
+behavior	Quickly see if a file is a ZIP file by checking the magic number.	zipfile/__init__.py:236
+behavior	Recursively move a file or directory to another location. This is	shutil.py:814
+behavior	Return an iterator which yields the paths matching a `pathname` pattern.	glob.py:46
+behavior	Convert a string to a null-terminated bytes object.	tarfile.py:158

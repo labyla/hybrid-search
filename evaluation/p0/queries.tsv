@@ -1,0 +1,60 @@
+definition	CaseInsensitiveDict	requests/structures.py:13
+definition	где объявлен HookCallError	pluggy/_result.py:20
+definition	DotEnv	dotenv/main.py:45
+definition	Find definition of cookiejar_from_dict	requests/cookies.py:521
+definition	LookupDict	requests/structures.py:83
+definition	где объявлен Binding	dotenv/parser.py:40
+definition	HTTPDigestAuth	requests/auth.py:107
+definition	merge_setting	requests/sessions.py:61
+definition	HookimplMarker	pluggy/_hooks.py:165
+definition	PreparedRequest	requests/models.py:313
+definition	sequence_partitions_empty	sympy/utilities/iterables.py:2763
+definition	rotate_left	sympy/utilities/iterables.py:1127
+definition	где определена функция get_key	dotenv/main.py:128
+definition	HookspecMarker	pluggy/_hooks.py:78
+definition	unquote_unreserved	requests/utils.py:626
+test	tests for flatten	sympy/utilities/tests/test_iterables.py:57
+test	тесты для numbered_symbols	sympy/utilities/tests/test_iterables.py:201
+test	where is sift tested	sympy/utilities/tests/test_iterables.py:208
+test	find tests for topological_sort	sympy/utilities/tests/test_iterables.py:258
+test	покажи тест multiset_permutations	sympy/utilities/tests/test_iterables.py:403
+test	binary_partitions test	sympy/utilities/tests/test_iterables.py:511
+test	unit tests for iproduct	sympy/utilities/tests/test_iterables.py:79
+test	test coverage for is_palindromic	sympy/utilities/tests/test_iterables.py:41
+test	где тестируется connected_components	sympy/utilities/tests/test_iterables.py:288
+test	tests for prefixes	sympy/utilities/tests/test_iterables.py:240
+usage	where is merge_hooks called	requests/sessions.py:496
+usage	where is dispatch_hook called on a response	requests/sessions.py:710
+usage	кто вызывает parse_binding	dotenv/parser.py:182
+usage	uses of _walk_to_root	dotenv/main.py:327
+usage	where is _copy_cookie_jar used	requests/models.py:387
+usage	where does a hook specification call varnames	pluggy/_hooks.py:711
+usage	где вызывается normalize_hookimpl_opts	pluggy/_manager.py:159
+usage	find call to run_old_style_hookwrapper	pluggy/_callers.py:105
+usage	where is get_cookie_header used	requests/models.py:626
+usage	call site of _load_dotenv_disabled	dotenv/main.py:367
+behavior	where do invalid JSON request bodies turn into an exception	requests/models.py:512
+behavior	когда ставится нулевая длина тела запроса	requests/models.py:586
+behavior	how are inline comments removed from an unquoted environment value	dotenv/parser.py:125
+behavior	where does the plugin manager mark a plugin name as blocked	pluggy/_manager.py:233
+behavior	почему существующая переменная окружения не перезаписывается	dotenv/main.py:108
+behavior	where does the response refuse another read of consumed content	requests/models.py:897
+behavior	what happens to the temporary file when rewriting the environment fails	dotenv/main.py:159
+behavior	где проверяется превышение числа перенаправлений	requests/sessions.py:191
+behavior	how are named pipes recognized as environment files	dotenv/main.py:435
+behavior	where is a missing request URL scheme rejected	requests/models.py:438
+pair	where is guess_json_utf called and defined	requests/models.py:962 requests/utils.py:947
+pair	find call and definition of parse_variables	dotenv/main.py:254 dotenv/variables.py:70
+pair	вызов и определение rewind_body при редиректе	requests/sessions.py:257 requests/utils.py:1071
+pair	where does parse_value call parse_unquoted_value and how is the latter defined	dotenv/parser.py:139 dotenv/parser.py:123
+pair	find check_header_validity caller and implementation	requests/models.py:490 requests/utils.py:1024
+pair	show resolve_variables usage and definition	dotenv/main.py:87 dotenv/main.py:244
+pair	вызов и объявление _warn_teardown_exception	pluggy/_callers.py:47 pluggy/_callers.py:66
+pair	find the call to iter_slices and its implementation	requests/models.py:846 requests/utils.py:571
+pair	how are response Link headers parsed from a response property	requests/models.py:991 requests/utils.py:904
+pair	как определяется имя файла при сборке multipart формы	requests/models.py:185 requests/utils.py:251
+pair	how does response iteration stream decoded unicode	requests/models.py:853 requests/utils.py:554
+pair	how do double quoted environment values decode escapes	dotenv/parser.py:135 dotenv/parser.py:105
+pair	where is the encoding inferred from headers when building a response	requests/adapters.py:355 requests/utils.py:529
+pair	how does the dotenv stream reader report invalid lines	dotenv/main.py:96 dotenv/main.py:35
+pair	how is a hook specification constructed for a hook caller	pluggy/_hooks.py:432 pluggy/_hooks.py:695

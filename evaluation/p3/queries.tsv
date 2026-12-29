@@ -1,0 +1,100 @@
+definition	Find definition of lexists in genericpath	genericpath.py:26
+definition	Find definition of ismount in posixpath	posixpath.py:190
+definition	Find definition of yiq_to_rgb in colorsys	colorsys.py:46
+definition	Find definition of isreserved in ntpath	ntpath.py:311
+definition	Find definition of heapify in heapq	heapq.py:170
+definition	Find definition of pprint in pprint	pprint.py:48
+definition	Find definition of rgb_to_hls in colorsys	colorsys.py:75
+definition	Find definition of unescape in html	html/__init__.py:122
+definition	Find definition of islink in genericpath	genericpath.py:60
+definition	Find definition of in_table_c4 in stringprep	stringprep.py:236
+definition	Find definition of _recursion in pprint	pprint.py:638
+definition	Find definition of join in shlex	shlex.py:316
+definition	Find definition of in_table_a1 in stringprep	stringprep.py:12
+definition	Find definition of normcase in posixpath	posixpath.py:53
+definition	Find definition of in_table_c21_c22 in stringprep	stringprep.py:227
+definition	Find definition of split in shlex	shlex.py:305
+definition	Find definition of in_table_c7 in stringprep	stringprep.py:253
+definition	Find definition of getctime in genericpath	genericpath.py:99
+definition	Find definition of isjunction in genericpath	genericpath.py:70
+definition	Find definition of sameopenfile in genericpath	genericpath.py:143
+definition	Find definition of splitext in ntpath	ntpath.py:243
+definition	Find definition of getatime in genericpath	genericpath.py:94
+definition	Find definition of _siftup in heapq	heapq.py:260
+definition	Find definition of expandvars in posixpath	posixpath.py:291
+definition	Find definition of normalize_path in robotparser	urllib/robotparser.py:28
+call	Where does _reconstruct call deepcopy?	copy.py:286
+call	Where does heapify call _siftup?	heapq.py:179
+call	Where does sameopenfile call samestat?	genericpath.py:147
+call	Where does join call quote?	shlex.py:318
+call	Where does copy call _copy_immutable?	copy.py:76
+call	Where does basename call split?	ntpath.py:256
+call	Where does basename call _get_sep?	posixpath.py:169
+call	Where does heappush call _siftdown?	heapq.py:135
+call	Where does split call _get_sep?	posixpath.py:104
+call	Where does _heappop_max call _siftup_max?	heapq.py:187
+call	Where does abspath call join?	posixpath.py:381
+call	Where does dirname call split?	ntpath.py:263
+call	Where does insort_left call bisect_left?	bisect.py:71
+call	Where does _heapreplace_max call _siftup_max?	heapq.py:195
+call	Where does nsmallest call _heapify_max?	heapq.py:493
+call	Where does _deepcopy_method call deepcopy?	copy.py:227
+call	Where does isabs call _get_sep?	posixpath.py:64
+call	Where does normalize_path call normalize?	urllib/robotparser.py:32
+call	Where does hls_to_rgb call _v?	colorsys.py:107
+call	Where does expanduser call _get_sep?	posixpath.py:239
+call	Where does map_table_b2 call map_table_b3?	stringprep.py:198
+call	Where does ismount call _get_bothseps?	ntpath.py:284
+call	Where does pp call pprint?	pprint.py:66
+call	Where does heappushpop call _siftup?	heapq.py:167
+call	Where does ismount call join?	posixpath.py:206
+pair	Where does ismount call join and where is it defined?	posixpath.py:206 posixpath.py:72
+pair	Where does deepcopy call _reconstruct and where is it defined?	copy.py:163 copy.py:248
+pair	Where does _siftup call _siftdown and where is it defined?	heapq.py:278 heapq.py:207
+pair	Where does heappush call _siftdown and where is it defined?	heapq.py:135 heapq.py:207
+pair	Where does expanduser call join and where is it defined?	ntpath.py:382 ntpath.py:99
+pair	Where does deepcopy call _deepcopy_atomic and where is it defined?	copy.py:140 copy.py:173
+pair	Where does _heappop_max call _siftup_max and where is it defined?	heapq.py:187 heapq.py:295
+pair	Where does _deepcopy_dict call deepcopy and where is it defined?	copy.py:222 copy.py:119
+pair	Where does isreserved call _isreservedname and where is it defined?	ntpath.py:316 ntpath.py:318
+pair	Where does relpath call abspath and where is it defined?	posixpath.py:522 posixpath.py:373
+pair	Where does _reconstruct call deepcopy and where is it defined?	copy.py:286 copy.py:119
+pair	Where does join call quote and where is it defined?	shlex.py:318 shlex.py:323
+pair	Where does expanduser call dirname and where is it defined?	ntpath.py:382 ntpath.py:261
+pair	Where does heappushpop call _siftup and where is it defined?	heapq.py:167 heapq.py:260
+pair	Where does _heapify_max call _siftup_max and where is it defined?	heapq.py:202 heapq.py:295
+pair	Where does copy call _reconstruct and where is it defined?	copy.py:98 copy.py:248
+pair	Where does _siftup_max call _siftdown_max and where is it defined?	heapq.py:314 heapq.py:280
+pair	Where does _heapreplace_max call _siftup_max and where is it defined?	heapq.py:195 heapq.py:295
+pair	Where does expanduser call _get_sep and where is it defined?	posixpath.py:239 posixpath.py:42
+pair	Where does insort_right call bisect_right and where is it defined?	bisect.py:17 bisect.py:21
+pair	Where does copy call _copy_immutable and where is it defined?	copy.py:76 copy.py:103
+pair	Where does deepcopy call _keep_alive and where is it defined?	copy.py:168 copy.py:232
+pair	Where does dirname call _get_sep and where is it defined?	posixpath.py:179 posixpath.py:42
+pair	Where does heapify call _siftup and where is it defined?	heapq.py:179 heapq.py:260
+pair	Where does nsmallest call _heapify_max and where is it defined?	heapq.py:493 heapq.py:198
+behavior	Transform list into a maxheap, in-place, in O(len(x)) time.	heapq.py:198
+behavior	Maxheap version of a heappop.	heapq.py:181
+behavior	Return true if the filename is reserved by the system.	ntpath.py:318
+behavior	Helper function for comparing 2-tuples	pprint.py:102
+behavior	Deep copy operation on arbitrary Python objects.	copy.py:119
+behavior	Maxheap variant of _siftdown	heapq.py:280
+behavior	Replace special characters "&", "<" and ">" to HTML-safe sequences.	html/__init__.py:12
+behavior	Version of repr() which can handle recursive data structures.	pprint.py:68
+behavior	Test whether a path is a mount point (a drive root, the root of a	ntpath.py:280
+behavior	Maxheap variant of _siftup	heapq.py:295
+behavior	Push item onto heap, maintaining the heap invariant.	heapq.py:132
+behavior	Return the canonical path of the specified filename, eliminating any	posixpath.py:388
+behavior	Test whether two open file objects reference the same file	genericpath.py:143
+behavior	Keeps a reference to the object x in the memo.	copy.py:232
+behavior	Returns the final component of a pathname	ntpath.py:254
+behavior	Find the n largest elements in a dataset.	heapq.py:523
+behavior	Pop the smallest item off the heap, maintaining the heap invariant.	heapq.py:137
+behavior	Return a new object replacing specified fields with new values.	copy.py:296
+behavior	Returns the directory component of a pathname	ntpath.py:261
+behavior	Merge multiple sorted inputs into a single sorted output.	heapq.py:316
+behavior	Return a shell-escaped version of the string *s*.	shlex.py:323
+behavior	Find the n smallest elements in a dataset.	heapq.py:463
+behavior	Determine if saferepr(object) is readable by eval().	pprint.py:72
+behavior	Split a pathname into drive/UNC sharepoint and relative path specifiers.	ntpath.py:146
+behavior	Return the last access time of a file, reported by os.stat().	genericpath.py:94

@@ -1,0 +1,200 @@
+pair	In dis, trace get_argval_argrepr to the get name info helper and show both call and implementation	dis.py:560 dis.py:662
+pair	In typing, trace __new__ to the get typeddict qualifiers helper and show both call and implementation	typing.py:3208 typing.py:3134
+pair	In inspect, trace format to the formatannotation helper and show both call and implementation	inspect.py:3381 inspect.py:1445
+pair	In traceback, trace format_exception to the parse value tb helper and show both call and implementation	traceback.py:153 traceback.py:100
+pair	In typing, trace TypeGuard to the type check helper and show both call and implementation	typing.py:942 typing.py:173
+pair	In platform, trace release to the uname helper and show both call and implementation	platform.py:1092 platform.py:968
+pair	In dis, trace dis to the make labels map helper and show both call and implementation	dis.py:118 dis.py:794
+pair	In inspect, trace getframeinfo to the isframe helper and show both call and implementation	inspect.py:1693 inspect.py:499
+pair	In typing, trace Unpack to the type check helper and show both call and implementation	typing.py:1888 typing.py:173
+pair	In typing, trace _eval_type to the should unflatten callable args helper and show both call and implementation	typing.py:482 typing.py:211
+pair	In enum, trace __setitem__ to the is descriptor helper and show both call and implementation	enum.py:416 enum.py:37
+pair	In inspect, trace getfile to the isframe helper and show both call and implementation	inspect.py:943 inspect.py:499
+pair	In typing, trace NamedTuple to the caller helper and show both call and implementation	typing.py:3121 typing.py:1988
+pair	In inspect, trace _finddoc to the ismethod helper and show both call and implementation	inspect.py:827 inspect.py:308
+pair	In platform, trace python_implementation to the sys version helper and show both call and implementation	platform.py:1242 platform.py:1128
+pair	In typing, trace __reduce__ to the is param expr helper and show both call and implementation	typing.py:1724 typing.py:206
+pair	In ast, trace generic_visit to the iter fields helper and show both call and implementation	ast.py:426 ast.py:272
+pair	In inspect, trace getabsfile to the getsourcefile helper and show both call and implementation	inspect.py:998 inspect.py:963
+pair	In functools, trace lru_cache to the update wrapper helper and show both call and implementation	functools.py:539 functools.py:36
+pair	In dis, trace _disassemble_bytes to the print instructions helper and show both call and implementation	dis.py:838 dis.py:841
+pair	In inspect, trace iscoroutinefunction to the has code flag helper and show both call and implementation	inspect.py:445 inspect.py:401
+pair	In inspect, trace _signature_get_user_defined_method to the signature is builtin helper and show both call and implementation	inspect.py:2030 inspect.py:2144
+pair	In platform, trace platform to the uname helper and show both call and implementation	platform.py:1337 platform.py:968
+pair	In traceback, trace print_stack to the extract stack helper and show both call and implementation	traceback.py:239 traceback.py:249
+pair	In platform, trace platform to the system alias helper and show both call and implementation	platform.py:1341 platform.py:614
+pair	In dis, trace code_info to the format code info helper and show both call and implementation	dis.py:234 dis.py:236
+pair	In inspect, trace getclosurevars to the ismodule helper and show both call and implementation	inspect.py:1618 inspect.py:300
+pair	In inspect, trace _has_code_flag to the ismethod helper and show both call and implementation	inspect.py:407 inspect.py:308
+pair	In dataclasses, trace replace to the is dataclass instance helper and show both call and implementation	dataclasses.py:1594 dataclasses.py:1326
+pair	In dis, trace dis to the disassemble bytes helper and show both call and implementation	dis.py:125 dis.py:824
+pair	In enum, trace _generate_next_value_ to the high bit helper and show both call and implementation	enum.py:1435 enum.py:1652
+pair	In inspect, trace _signature_fromstr to the signature strip non python syntax helper and show both call and implementation	inspect.py:2239 inspect.py:2183
+pair	In inspect, trace ismethoddescriptor to the isclass helper and show both call and implementation	inspect.py:327 inspect.py:304
+pair	In typing, trace TypeIs to the type check helper and show both call and implementation	typing.py:1011 typing.py:173
+pair	In ast, trace main to the dump helper and show both call and implementation	ast.py:1862 ast.py:113
+pair	In traceback, trace format_exc to the format exception helper and show both call and implementation	traceback.py:212 traceback.py:142
+pair	In dis, trace dis to the get code array helper and show both call and implementation	dis.py:1025 dis.py:209
+pair	In inspect, trace isroutine to the isfunction helper and show both call and implementation	inspect.py:554 inspect.py:388
+pair	In typing, trace get_type_hints to the strip annotations helper and show both call and implementation	typing.py:2515 typing.py:2518
+pair	In functools, trace singledispatch to the update wrapper helper and show both call and implementation	functools.py:942 functools.py:36
+pair	In dataclasses, trace _init_fn to the init param helper and show both call and implementation	dataclasses.py:654 dataclasses.py:591
+pair	In platform, trace platform to the architecture helper and show both call and implementation	platform.py:1382 platform.py:759
+pair	In inspect, trace getcomments to the findsource helper and show both call and implementation	inspect.py:1121 inspect.py:1056
+pair	In dis, trace _parse_exception_table to the parse varint helper and show both call and implementation	dis.py:694 dis.py:676
+pair	In uuid, trace _find_mac_near_keyword to the is universal helper and show both call and implementation	uuid.py:442 uuid.py:409
+pair	In enum, trace convert_class to the is private helper and show both call and implementation	enum.py:1795 enum.py:78
+pair	In dis, trace get_instructions to the get instructions bytes helper and show both call and implementation	dis.py:629 dis.py:705
+pair	In traceback, trace print_exc to the print exception helper and show both call and implementation	traceback.py:208 traceback.py:115
+pair	In dataclasses, trace _get_field to the is classvar helper and show both call and implementation	dataclasses.py:810 dataclasses.py:691
+pair	In platform, trace node to the uname helper and show both call and implementation	platform.py:1083 platform.py:968
+pair	In dis, trace _get_instructions_bytes to the unpack opargs helper and show both call and implementation	dis.py:722 dis.py:862
+pair	In typing, trace _eval_type to the deprecation warning for no type params passed helper and show both call and implementation	typing.py:471 typing.py:441
+pair	In uuid, trace _find_mac_under_heading to the parse mac helper and show both call and implementation	uuid.py:501 uuid.py:448
+pair	In dataclasses, trace _get_field to the field helper and show both call and implementation	dataclasses.py:783 dataclasses.py:383
+pair	In pickle, trace load_long1 to the decode long helper and show both call and implementation	pickle.py:1345 pickle.py:379
+pair	In inspect, trace getcallargs to the too many helper and show both call and implementation	inspect.py:1565 inspect.py:1505
+pair	In typing, trace Annotated to the is unpacked typevartuple helper and show both call and implementation	typing.py:2335 typing.py:1125
+pair	In dis, trace __init__ to the get code object helper and show both call and implementation	dis.py:970 dis.py:182
+pair	In typing, trace _allow_reckless_class_checks to the caller helper and show both call and implementation	typing.py:2005 typing.py:1988
+pair	In inspect, trace _signature_from_callable to the signature from builtin helper and show both call and implementation	inspect.py:2605 inspect.py:2380
+pair	In traceback, trace _format_final_exc_line to the safe string helper and show both call and implementation	traceback.py:183 traceback.py:198
+pair	In functools, trace _unwrap_partialmethod to the unwrap partial helper and show both call and implementation	functools.py:448 functools.py:435
+pair	In inspect, trace getmembers to the getmembers helper and show both call and implementation	inspect.py:628 inspect.py:583
+pair	In inspect, trace getouterframes to the getframeinfo helper and show both call and implementation	inspect.py:1738 inspect.py:1670
+pair	In dataclasses, trace _init_fn to the field init helper and show both call and implementation	dataclasses.py:638 dataclasses.py:531
+pair	In inspect, trace getargvalues to the getargs helper and show both call and implementation	inspect.py:1442 inspect.py:1310
+pair	In typing, trace Union to the remove dups flatten helper and show both call and implementation	typing.py:790 typing.py:379
+pair	In typing, trace __getitem_inner__ to the type check helper and show both call and implementation	typing.py:1752 typing.py:173
+pair	In inspect, trace isgeneratorfunction to the has code flag helper and show both call and implementation	inspect.py:419 inspect.py:401
+pair	In platform, trace python_version_tuple to the sys version helper and show both call and implementation	platform.py:1263 platform.py:1128
+pair	In typing, trace _compare_args_orderless to the deduplicate unhashable helper and show both call and implementation	typing.py:369 typing.py:361
+pair	In dis, trace disassemble to the get lineno width helper and show both call and implementation	dis.py:767 dis.py:811
+pair	In dis, trace get_instructions to the get code object helper and show both call and implementation	dis.py:617 dis.py:182
+pair	In inspect, trace _signature_get_user_defined_method to the unwrap helper and show both call and implementation	inspect.py:2029 inspect.py:768
+pair	In typing, trace __instancecheck__ to the lazy load getattr static helper and show both call and implementation	typing.py:2138 typing.py:2019
+pair	In typing, trace _make_substitution to the is unpacked typevartuple helper and show both call and implementation	typing.py:1563 typing.py:1125
+pair	In typing, trace Optional to the type check helper and show both call and implementation	typing.py:809 typing.py:173
+pair	In inspect, trace getsourcelines to the findsource helper and show both call and implementation	inspect.py:1249 inspect.py:1056
+pair	In dis, trace _format_code_info to the pretty flags helper and show both call and implementation	dis.py:245 dis.py:161
+pair	In inspect, trace getframeinfo to the get code position helper and show both call and implementation	inspect.py:1684 inspect.py:1663
+pair	In enum, trace __setitem__ to the is private helper and show both call and implementation	enum.py:364 enum.py:78
+pair	In dis, trace baseopcode to the deoptop helper and show both call and implementation	dis.py:383 dis.py:205
+pair	In dataclasses, trace _process_class to the frozen get del attr helper and show both call and implementation	dataclasses.py:1144 dataclasses.py:668
+pair	In typing, trace NotRequired to the type check helper and show both call and implementation	typing.py:3381 typing.py:173
+pair	In dataclasses, trace add_fns_to_class to the set new attribute helper and show both call and implementation	dataclasses.py:507 dataclasses.py:865
+pair	In platform, trace get_win32 to the wmi query helper and show both call and implementation	platform.py:873 platform.py:321
+pair	In inspect, trace _signature_from_callable to the signature fromstr helper and show both call and implementation	inspect.py:2558 inspect.py:2233
+pair	In enum, trace __call__ to the high bit helper and show both call and implementation	enum.py:1979 enum.py:1652
+pair	In platform, trace _syscmd_file to the follow symlinks helper and show both call and implementation	platform.py:732 platform.py:703
+pair	In typing, trace get_type_hints to the eval type helper and show both call and implementation	typing.py:2514 typing.py:463
+pair	In inspect, trace _signature_from_function to the signature is functionlike helper and show both call and implementation	inspect.py:2402 inspect.py:2158
+pair	In typing, trace _generic_class_getitem to the is typevar like helper and show both call and implementation	typing.py:1233 typing.py:1130
+pair	In inspect, trace getcallargs to the ismethod helper and show both call and implementation	inspect.py:1538 inspect.py:308
+pair	In inspect, trace getmodule to the ismodule helper and show both call and implementation	inspect.py:1006 inspect.py:300
+pair	In typing, trace Literal to the tp cache helper and show both call and implementation	typing.py:813 typing.py:410
+pair	In traceback, trace format_stack to the format list helper and show both call and implementation	traceback.py:246 traceback.py:33
+pair	In typing, trace Annotated to the type check helper and show both call and implementation	typing.py:2339 typing.py:173
+pair	In traceback, trace print_last to the print exception helper and show both call and implementation	traceback.py:220 traceback.py:115
+pair	In inspect, trace _signature_from_callable to the signature bound method helper and show both call and implementation	inspect.py:2529 inspect.py:2118
+pair	In inspect, trace getcomments to the indentsize helper and show both call and implementation	inspect.py:1141 inspect.py:800
+behavior	When does inspect reject input related to could not get source code?	inspect.py:1084
+behavior	When does typing reject input related to Forward reference must expression got?	typing.py:1030
+behavior	When does subprocess reject input related to Cannot disambiguate when both text and universal newlines?	subprocess.py:884
+behavior	When does enum reject input related to member order does not match order?	enum.py:683
+behavior	When does inspect reject input related to not Python builtin function?	inspect.py:2386
+behavior	When does pickle reject input related to beginning new frame before end current frame?	pickle.py:309
+behavior	When does subprocess reject input related to Cannot send input after starting communication?	subprocess.py:1197
+behavior	When does typing reject input related to Cannot subclass special typing classes?	typing.py:513
+behavior	When does enum reject input related to unsupported operand type for and?	enum.py:1558
+behavior	When does typing reject input related to runtime checkable can only applied protocol classes got?	typing.py:2364
+behavior	When does enum reject input related to invalid Flag use enum show flag values value?	enum.py:2024
+behavior	When does enum reject input related to generate next value must defined before members?	enum.py:384
+behavior	When does pickle reject input related to persistent IDs protocol must ASCII strings?	pickle.py:616
+behavior	When does dataclasses reject input related to cannot inherit frozen dataclass from non frozen one?	dataclasses.py:1043
+behavior	When does inspect reject input related to got unexpected keyword argument?	inspect.py:1556
+behavior	When does pickle reject input related to func from save reduce must callable?	pickle.py:626
+behavior	When does typing reject input related to Instance and class checks can only used with?	typing.py:2102
+behavior	When does inspect reject input related to callable not supported signature?	inspect.py:2700
+behavior	When does dataclasses reject input related to Field names must not keywords?	dataclasses.py:1543
+behavior	When does functools reject input related to Invalid first argument register Use either register some?	functools.py:896
+behavior	When does typing reject input related to Non default namedtuple field cannot follow default field?	typing.py:3026
+behavior	When does functools reject input related to Cannot assign the same cached property two different?	functools.py:1004
+behavior	When does dataclasses reject input related to cannot inherit non frozen dataclass from frozen one?	dataclasses.py:1038
+behavior	When does subprocess reject input related to Group cannot negative got?	subprocess.py:932
+behavior	When does pickle reject input related to PickleBuffer can not pickled when pointing non contiguous?	pickle.py:841
+behavior	When does ast reject input related to got multiple values for argument?	ast.py:596
+behavior	When does pickle reject input related to Can pickle not found?	pickle.py:1087
+behavior	When does typing reject input related to cannot used with issubclass?	typing.py:572
+behavior	When does typing reject input related to Parameter list cannot empty?	typing.py:1230
+behavior	When does typing reject input related to More than one TypeVarTuple parameter?	typing.py:1148
+behavior	When does subprocess reject input related to Groups must list not string?	subprocess.py:941
+behavior	When does pickle reject input related to args from save reduce must tuple?	pickle.py:624
+behavior	When does enum reject input related to ignore cannot specify already set names?	enum.py:395
+behavior	When does pickle reject input related to must return string tuple?	pickle.py:592
+behavior	When does inspect reject input related to got multiple values for argument?	inspect.py:1561
+behavior	When does platform reject input related to failed parse PyPy sys version?	platform.py:1186
+behavior	When does typing reject input related to Type parameter without default follows type parameter with?	typing.py:297
+behavior	When does functools reject input related to Invalid annotation for not class?	functools.py:913
+behavior	When does dataclasses reject input related to InitVar must specified with replace?	dataclasses.py:1621
+behavior	When does pickle reject input related to can pickle global identifier using pickle protocol?	pickle.py:1161
+behavior	When does inspect reject input related to multiple values for argument arg?	inspect.py:3246
+behavior	When does dataclasses reject input related to field declared with init False cannot specified with?	dataclasses.py:1614
+behavior	When does pickle reject input related to Pickler init was not called init?	pickle.py:478
+behavior	When does enum reject input related to too many arguments for str?	enum.py:1364
+behavior	When does typing reject input related to Protocols with non method members don support issubclass?	typing.py:2113
+behavior	When does typing reject input related to TypedDict does not support instance and class checks?	typing.py:3250
+behavior	When does typing reject input related to not module class method function?	typing.py:2499
+behavior	When does subprocess reject input related to The group parameter cannot string systems without the?	subprocess.py:921
+behavior	When does typing reject input related to Protocols can only inherit from other protocols got?	typing.py:2082
+behavior	When does pickle reject input related to Can load pickle from unicode string?	pickle.py:1812
+behavior	When does inspect reject input related to annotations neither dict nor None?	inspect.py:261
+behavior	When does dataclasses reject input related to field but has type annotation?	dataclasses.py:1032
+behavior	When does subprocess reject input related to illegal environment variable name?	subprocess.py:1907
+behavior	When does _local reject input related to argument should str PathLike object where fspath returns?	pathlib/_local.py:132
+behavior	When does pickle reject input related to frame size sys maxsize?	pickle.py:1282
+behavior	When does enum reject input related to sunder names such are reserved for future Enum?	enum.py:377
+behavior	When does typing reject input related to not valid type argument?	typing.py:194
+behavior	When does _local reject input related to relative path can expressed file URI?	pathlib/_local.py:431
+behavior	When does functools reject input related to Invalid annotation for not all arguments are classes?	functools.py:908
+behavior	When does pickle reject input related to PickleBuffer can only pickled with protocol?	pickle.py:837
+behavior	When does inspect reject input related to missing required argument positional keyword only?	inspect.py:1500
+behavior	When does typing reject input related to Unpack must used with tuple type?	typing.py:1910
+behavior	When does enum reject input related to enum cannot set attribute?	enum.py:228
+behavior	When does subprocess reject input related to shell not found neither ComSpec nor SystemRoot set?	subprocess.py:1539
+behavior	When does _local reject input related to Non relative patterns are unsupported?	pathlib/_local.py:589
+behavior	When does functools reject input related to requires least positional argument?	functools.py:932
+behavior	When does pickle reject input related to args from args has the wrong class?	pickle.py:638
+behavior	When does ast reject input related to module ast has attribute?	ast.py:1833
+behavior	When does dataclasses reject input related to asdict should called dataclass instances?	dataclasses.py:1358
+behavior	When does dataclasses reject input related to replace should called dataclass instances?	dataclasses.py:1595
+behavior	When does typing reject input related to Annotated should used with least two arguments type?	typing.py:2332
+behavior	When does pickle reject input related to args from newobj args has new?	pickle.py:679
+behavior	When does pickle reject input related to BINSTRING pickle has negative byte count?	pickle.py:1388
+behavior	When does typing reject input related to Failed determine whether protocol member method member?	typing.py:2376
+behavior	When does typing reject input related to cannot inherit from both TypedDict type and non?	typing.py:3167
+behavior	When does uuid reject input related to field out range need bit value?	uuid.py:199
+behavior	When does typing reject input related to Annotated should not used with unpacked TypeVarTuple?	typing.py:2336
+behavior	When does pickle reject input related to BINBYTES exceeds system maximum size bytes?	pickle.py:1396
+behavior	When does pickle reject input related to BINUNICODE exceeds system maximum size bytes?	pickle.py:1408
+behavior	When does typing reject input related to Cannot inherit from plain Generic?	typing.py:1281
+behavior	When does inspect reject input related to name required attribute for Parameter?	inspect.py:2782
+behavior	When does uuid reject input related to badly formed hexadecimal UUID string?	uuid.py:181
+behavior	When does _local reject input related to and have different anchors?	pathlib/_local.py:389
+behavior	When does pickle reject input related to pickle stream refers out band data but buffers?	pickle.py:1441
+behavior	When does ast reject input related to Node can use cause without exception?	ast.py:1012
+behavior	When does inspect reject input related to could not find code object?	inspect.py:1113
+behavior	When does typing reject input related to Cannot take Concatenate types?	typing.py:879
+behavior	When does typing reject input related to Expected code unreachable but got?	typing.py:2642
+behavior	When does subprocess reject input related to The group parameter not supported the current platform?	subprocess.py:914
+behavior	When does inspect reject input related to not module class callable?	inspect.py:255
+behavior	When does dataclasses reject input related to field ClassVar but specifies only?	dataclasses.py:853
+behavior	When does _local reject input related to URI does not start with file?	pathlib/_local.py:818
+behavior	When does subprocess reject input related to Group must string integer not?	subprocess.py:928
+behavior	When does dataclasses reject input related to weakref slot True but slots False?	dataclasses.py:1176
+behavior	When does typing reject input related to Either list fields keywords can provided NamedTuple not?	typing.py:3115
+behavior	When does enum reject input related to invalid enum member name?	enum.py:520
+behavior	When does typing reject input related to Some type variables are not listed Generic?	typing.py:1303
+behavior	When does traceback reject input related to Exception expected for value found?	traceback.py:108
+behavior	When does pickle reject input related to not enough out band buffers?	pickle.py:1446
+behavior	When does dataclasses reject input related to cannot specify both default and default factory?	dataclasses.py:402

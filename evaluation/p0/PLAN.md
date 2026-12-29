@@ -1,0 +1,5 @@
+# Frozen retrieval protocol
+
+Snapshot 844d629ae8366821e887e337f0f5cd250141f330fc6a78d055f3e81bc985e37a, 36 Python files copied by prepare.py. Use the same pre-P0 chunker (including the earlier overflow fix), vectors, model, Milvus and queries throughout. No tuning on this set. One intended target per question except pair tasks, which require both. Strict hit requires file, range and actual anchor text. Record first hit, all-required hit and reciprocal completion rank at five, UTF-8 bytes returned, duplicate lines and wall latency. No snippet contents in logs.
+
+Primary comparison: current depth 5, depth 30, depth 30 + structural ranking, depth 30 + structural ranking + links. Also isolate each factor against baseline and probe depths 10/20/50/100. Compare full searches with fresh query embeddings in a warm session in randomized order, record first structural build separately. Keep the public default unchanged unless broader evidence warrants deployment. These are retrieval diagnostics, not agent task outcomes.

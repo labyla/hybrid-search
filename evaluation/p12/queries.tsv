@@ -1,0 +1,100 @@
+behavior	где запрещается чтение потока который открыт только для записи в общем базовом классе	_compression.py:18
+behavior	how is a premature end of compressed input reported in the shared decompression reader	_compression.py:99
+behavior	как базовый распаковщик реагирует на неверное направление перемотки	_compression.py:143
+behavior	why does a store action reject consuming zero command line values	argparse.py:956
+behavior	что происходит при совпадении имени новой подкоманды с существующей	argparse.py:1229
+behavior	how does the command line parser prevent adding a second subparser action	argparse.py:1875
+behavior	где проверяется что несовместимые флаги были переданы вместе	argparse.py:2036
+behavior	where is a shortened option that matches several switches reported	argparse.py:2054
+behavior	как формируется ошибка об отсутствии обязательных аргументов командной строки	argparse.py:2262
+behavior	where does the bzip2 stream enforce the compression level range	bz2.py:60
+behavior	где запрещается указывать кодировку при открытии двоичного файла bzip2	bz2.py:305
+behavior	how is a truncated buffer detected in one shot bzip2 decompression	bz2.py:349
+behavior	как учитываются столетия при определении високосного года	calendar.py:145
+behavior	how are leap days counted between two years	calendar.py:153
+behavior	где считается недопустимым тринадцатый месяц	calendar.py:165
+behavior	how does the calendar move backwards from January into the previous year	calendar.py:182
+behavior	как отвергается недопустимый первый день недели	calendar.py:656
+behavior	what stops recursive percent substitutions from growing too deep in ini values	configparser.py:430
+behavior	где обрабатывается отсутствующий ключ при подстановке через знак процента	configparser.py:454
+behavior	how does an indented continuation fail after an option without a value	configparser.py:1091
+behavior	что происходит когда файл настроек начинается с параметра без заголовка секции	configparser.py:1105
+behavior	where are repeated section headers detected while reading configuration	configparser.py:1113
+behavior	где проверяют дублирование параметра в одной секции при чтении	configparser.py:1146
+behavior	why is an unrecognized configuration value rejected during conversion to boolean	configparser.py:1200
+behavior	как запрещаются нестроковые имена секций конфигурации	configparser.py:1217
+behavior	where does fuzzy matching refuse a request for zero suggestions	difflib.py:696
+behavior	как проверяется диапазон порога сходства при поиске похожих слов	difflib.py:698
+behavior	why must the first sequence of lines passed to a text diff contain strings	difflib.py:1264
+behavior	где отвергается выбор третьей версии при восстановлении текста из разницы	difflib.py:2044
+behavior	how does gzip handle writing to a file opened for reading	gzip.py:311
+behavior	почему при записи gzip нельзя переместиться на отрицательную позицию	gzip.py:432
+behavior	how are incorrect magic bytes rejected when opening a gzip header	gzip.py:475
+behavior	где проверяется поддерживаемый метод сжатия заголовка gzip	gzip.py:479
+behavior	how is a checksum mismatch reported at the end of a gzip stream by the reader	gzip.py:581
+behavior	где проверяется итоговая длина данных после распаковки gzip целиком в памяти	gzip.py:637
+behavior	why is an initial byte order mark rejected in a JSON string	json/__init__.py:341
+behavior	какие типы входных данных недопустимы для разбора документа JSON	json/__init__.py:345
+behavior	where is a missing colon reported between a JSON property and its value	json/decoder.py:175
+behavior	как отклоняется завершающая запятая в объекте JSON	json/decoder.py:210
+behavior	where does the JSON parser detect a comma immediately before a closing square bracket	json/decoder.py:257
+behavior	что происходит если после документа JSON остался лишний текст	json/decoder.py:348
+behavior	where does the default serializer reject unsupported Python object types	json/encoder.py:182
+behavior	где запрещены бесконечные числа при строгой сериализации JSON	json/encoder.py:243
+behavior	how are circular references detected while serializing a list	json/encoder.py:287
+behavior	какие ключи словаря приводят к ошибке при преобразовании в JSON	json/encoder.py:378
+behavior	how does the JSON scanner convert the null literal into a Python value	json/scanner.py:42
+behavior	где сканер JSON передаёт отрицательную бесконечность обработчику констант	json/scanner.py:61
+behavior	why is an integrity check forbidden when reading an LZMA file	lzma.py:99
+behavior	почему нельзя выбирать предустановку сжатия при чтении файла LZMA	lzma.py:102
+behavior	where does opening a binary LZMA stream reject newline translation	lzma.py:314
+pair	where does an append action copy its previous items and how is the copy made	argparse.py:1076 argparse.py:138
+pair	вызов и определение _get_action_name при создании ошибки аргумента	argparse.py:759 argparse.py:728
+pair	where is a mutually exclusive group constructed and its class declared	argparse.py:1525 argparse.py:1742
+pair	где при разборе аргументов создаётся Namespace и где определён этот класс	argparse.py:1948 argparse.py:1361
+pair	where does the public bzip2 open helper instantiate the binary stream and what class handles it	bz2.py:312 bz2.py:26
+pair	где вызывается _validate_month в monthrange и как реализована проверка	calendar.py:170 calendar.py:163
+pair	how does a calendar month range determine the weekday of its first day	calendar.py:171 calendar.py:156
+pair	find the isleap call in monthrange and its implementation	calendar.py:172 calendar.py:143
+pair	как итератор дней месяца находит предыдущий месяц и где реализована эта логика	calendar.py:256 calendar.py:180
+pair	find the _nextmonth call in the calendar iterator and its definition	calendar.py:262 calendar.py:187
+pair	how does printing columns delegate to the calendar string formatter	calendar.py:676 calendar.py:679
+pair	где при инициализации конфигурации создаётся ConverterMapping и как он устроен	configparser.py:642 configparser.py:1331
+pair	how does the configuration reader allocate its parsing state and where is that class defined	configparser.py:1057 configparser.py:544
+pair	where is NoSectionError raised by the options method and declared	configparser.py:714 configparser.py:190
+pair	покажи создание и определение NoOptionError при чтении без запасного значения	configparser.py:823 configparser.py:252
+pair	how does fuzzy word matching instantiate a sequence comparison engine and where is its class	difflib.py:700 difflib.py:44
+pair	вызов и реализация _calculate_ratio при вычислении сходства двух последовательностей	difflib.py:620 difflib.py:39
+pair	how does unified diff format the first hunk range and what helper does that	difflib.py:1147 difflib.py:1084
+pair	where is _format_range_context called for the first sequence and defined	difflib.py:1238 difflib.py:1168
+pair	где ndiff создаёт объект Differ и где он определён	difflib.py:1338 difflib.py:724
+pair	how does the HTML diff table generator use a side by side diff iterator	difflib.py:1971 difflib.py:1340
+pair	find _GzipReader initialization in GzipFile and its definition	gzip.py:217 gzip.py:502
+pair	как заголовок gzip считывает блок фиксированного размера и где реализован этот помощник	gzip.py:477 gzip.py:449
+pair	where is the padded file wrapper constructed in the gzip reader and defined	gzip.py:504 gzip.py:83
+pair	how does reading JSON from a file delegate to decoding a string	json/__init__.py:298 json/__init__.py:304
+pair	покажи вызов detect_encoding при загрузке JSON и определение функции	json/__init__.py:347 json/__init__.py:248
+pair	how does the JSON string scanner decode a unicode escape and where is the helper	json/decoder.py:118 json/decoder.py:60
+pair	где вызывается _make_iterencode при сериализации и как определена фабрика	json/encoder.py:259 json/encoder.py:265
+pair	how does the JSON scanner wrapper delegate to its inner scanning function	json/scanner.py:67 json/scanner.py:28
+pair	где открытие потока LZMA создаёт бинарный объект и где определён его класс	lzma.py:317 lzma.py:38
+definition	find the class declaration of ArgumentParser	argparse.py:1771
+definition	где объявлен TextCalendar	calendar.py:330
+definition	find the definition of timegm	calendar.py:689
+definition	где определён класс ConfigParser	configparser.py:1229
+definition	find the declaration of HtmlDiff	difflib.py:1666
+definition	where is get_close_matches defined	difflib.py:666
+definition	определение unified_diff	difflib.py:1095
+definition	where is the gzip decompression function decompress defined	gzip.py:617
+definition	где объявлен JSONDecoder	json/decoder.py:262
+definition	show the JSONEncoder class definition	json/encoder.py:74
+usage	where is _ArgumentGroup instantiated	argparse.py:1520
+usage	где создаются полные названия дней недели через _localized_day	calendar.py:135
+usage	where is _monthlen called during calendar iteration	calendar.py:257
+usage	где вызывается _get_default_locale	calendar.py:618
+usage	where is BasicInterpolation initialized for ConfigParser	configparser.py:1232
+usage	вызов _check_types в unified_diff	difflib.py:1136
+usage	where is ndiff used in the side by side diff helper	difflib.py:1380
+usage	где создаётся _WriteBufferStream в gzip	gzip.py:238
+usage	where is _iterencode_dict called while encoding a list	json/encoder.py:325
+usage	где вызывается consume_optional при разборе аргументов	argparse.py:2216

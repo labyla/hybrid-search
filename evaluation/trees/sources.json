@@ -1,0 +1,42 @@
+{
+  "path.go": [
+    "golang/go/go1.23.0/src/path/path.go",
+    "0a5024c364387eeea9ab5fe0b285f0d62355e8cd181cdbddfdfa227f6916d94c"
+  ],
+  "BooleanUtils.java": [
+    "apache/commons-lang/rel/commons-lang-3.17.0/src/main/java/org/apache/commons/lang3/BooleanUtils.java",
+    "ca82c9a1b5930dc2d43b6607fabc7a0be14c3e3a808f3167a65027fb1ad8f85f"
+  ],
+  "parse.rs": [
+    "rust-lang/rust/1.82.0/library/core/src/num/dec2flt/parse.rs",
+    "8448b76294bc404e790f350d188f81e6dc8839222553210b4348ebe5926fc5a8"
+  ],
+  "gzread.c": [
+    "madler/zlib/v1.3.1/gzread.c",
+    "72e481aca07b0b85a9783237b85dc67ff3a4c1d19878d0cec69f58d38634867b"
+  ],
+  "json_writer.cpp": [
+    "open-source-parsers/jsoncpp/1.9.6/src/lib_json/json_writer.cpp",
+    "5ec2ce4256cfc01788a0710eed6519b93a4db3521f5cfca2fcbe6b830c92ea39"
+  ],
+  "Path.cs": [
+    "dotnet/runtime/v8.0.0/src/libraries/System.Private.CoreLib/src/System/IO/Path.cs",
+    "ba8425f731cdce9dcf0f522619318acc0a16013ff8911ca06933b8e3f1f7e4a4"
+  ],
+  "AbstractUnicodeString.php": [
+    "symfony/string/v7.2.0/AbstractUnicodeString.php",
+    "76537dfd8277c810e3346c1ef02724583a625f5bfca0fec58a5dbe86609f01ea"
+  ],
+  "Strings.kt": [
+    "JetBrains/kotlin/v2.0.0/libraries/stdlib/src/kotlin/text/Strings.kt",
+    "d69e75c3995e9edad6f8d9657f2c87c7ed045f589fa65861d0e1aaf300759085"
+  ],
+  "semver.ts": [
+    "microsoft/TypeScript/v5.6.3/src/compiler/semver.ts",
+    "f299605853c05456db97dcedcd8e560ac1f62afae0ffc0df7f0d73ddeedeac36"
+  ],
+  "utils.js": [
+    "axios/axios/v1.7.7/lib/utils.js",
+    "8c7ff976eaea45039de5c854d1f87eec8c8c759c22c3b489a7f295b48fb48215"
+  ]
+}

@@ -1,0 +1,100 @@
+definition	where is TaskGroup declared	asyncio/taskgroups.py:12
+definition	implementation of to_thread	asyncio/threads.py:12
+definition	find the definition of wrap_future	asyncio/futures.py:406
+definition	define TimerHandle in the event loop	asyncio/events.py:108
+definition	where is BytesHeaderParser declared	email/parser.py:122
+definition	where is make_msgid defined	email/utils.py:287
+definition	find the class BytesFeedParser	email/feedparser.py:532
+definition	definition of DecodedGenerator	email/generator.py:468
+definition	find the definition of parse_key_part	tomllib/_parser.py:391
+definition	where is skip_comments_and_array_ws implemented	tomllib/_parser.py:275
+usage	where does the task group call current_task on entry	asyncio/taskgroups.py:60
+usage	who calls _task_print_stack for a task	asyncio/tasks.py:196
+usage	where is CancelledError created with a saved cancellation message	asyncio/futures.py:140
+usage	find the call to _get_running_loop during future chaining for the destination	asyncio/futures.py:395
+usage	where does message boundary lookup call collapse_rfc2231_value	email/message.py:877
+usage	who uses HeaderWriteError in the text generator when verifying headers terminate in a newline	email/generator.py:232
+usage	where does the content manager call body_encode to estimate quoted printable size	email/contentmanager.py:162
+usage	find the use of _encode_base64 for byte content	email/contentmanager.py:237
+usage	where is parse_array used by the TOML value reader	tomllib/_parser.py:616
+usage	where is parse_key_value_pair used inside an inline table	tomllib/_parser.py:445
+behavior	why does completing a queue task too many times fail	asyncio/queues.py:234
+behavior	what happens when adding an item without waiting to a full queue	asyncio/queues.py:166
+behavior	where is sleeping for a NaN delay rejected	asyncio/tasks.py:710
+behavior	how does waiting reject an empty collection of futures	asyncio/tasks.py:441
+behavior	where is directly setting a result on an asynchronous task prevented	asyncio/tasks.py:159
+behavior	what prevents entering the same timeout twice	asyncio/timeouts.py:87
+behavior	how is a deadline in the past scheduled immediately	asyncio/timeouts.py:69
+behavior	why does starting a task after its group has finished fail	asyncio/taskgroups.py:191
+behavior	where does releasing a lock that was never acquired fail	asyncio/locks.py:142
+behavior	how are context variables copied before running in another thread	asyncio/threads.py:23
+behavior	what happens when parsing a binary TOML stream opened in text mode	tomllib/_parser.py:63
+behavior	where is a repeated TOML table declaration detected	tomllib/_parser.py:290
+behavior	what happens when a key is missing the equals sign	tomllib/_parser.py:366
+behavior	where are duplicate keys in an inline table rejected	tomllib/_parser.py:454
+behavior	how is a missing closing bracket of an array reported	tomllib/_parser.py:428
+behavior	why is a custom float parser prohibited from returning a list	tomllib/_parser.py:688
+behavior	where does the TOML parser report invalid hexadecimal digits in an escape	tomllib/_parser.py:504
+behavior	how does the parser report an invalid calendar date	tomllib/_parser.py:628
+behavior	where does reading a basic TOML string detect end of input before the closing quote	tomllib/_parser.py:565
+behavior	how is a missing double closing bracket in an array of tables reported	tomllib/_parser.py:319
+behavior	why is it invalid to set content directly on a multipart mail message	email/contentmanager.py:35
+behavior	what happens when a text payload specifies an unknown transfer encoding	email/contentmanager.py:181
+behavior	where does email content management reject partial message objects	email/contentmanager.py:203
+behavior	how does an email header decoder repair missing base64 padding	email/header.py:128
+behavior	where does the message enforce a maximum number of headers with the same name	email/message.py:447
+behavior	how does decoding uuencoded mail detect truncated input	email/message.py:127
+behavior	why does changing a multipart boundary require a content type header	email/message.py:894
+behavior	where is a leading continuation line in a mail header treated as a defect	email/feedparser.py:483
+behavior	which defect is recorded if the mail parser cannot find the initial multipart boundary	email/feedparser.py:424
+behavior	where does the generator reject a non string payload for a text part	email/generator.py:250
+local	call and definition of _cancel_all_tasks during runner close	asyncio/runners.py:70 asyncio/runners.py:198
+local	how does wait delegate to _wait and where is the latter implemented	asyncio/tasks.py:451 asyncio/tasks.py:509
+local	call and definition of _cancel_and_wait for nonpositive timeout	asyncio/tasks.py:500 asyncio/tasks.py:553
+local	show the _convert_future_exc call when setting the destination exception and the helper	asyncio/futures.py:356 asyncio/futures.py:317
+local	call and definition of _encode_text when setting text content	email/contentmanager.py:189 email/contentmanager.py:145
+local	how is _format_timetuple_and_zone called from date formatting and where is it defined	email/utils.py:284 email/utils.py:230
+local	show the cached_tz call in timestamp conversion and its definition	tomllib/_re.py:77 tomllib/_re.py:88
+local	call and definition of make_safe_parse_float when loading TOML text	tomllib/_parser.py:78 tomllib/_parser.py:673
+local	how does value parsing delegate an opening brace to parse_inline_table show both	tomllib/_parser.py:620 tomllib/_parser.py:436
+local	show the four digit escape call and definition of parse_hex_char	tomllib/_parser.py:488 tomllib/_parser.py:501
+cross	show get_running_loop call in to_thread and its definition	asyncio/threads.py:22 asyncio/events.py:755
+cross	where does the runner call new_event_loop during lazy initialization and where is it defined	asyncio/runners.py:137 asyncio/events.py:835
+cross	call and implementation of set_event_loop when clearing the loop on runner close	asyncio/runners.py:76 asyncio/events.py:830
+cross	show iscoroutine call in Runner.run and its implementation	asyncio/runners.py:88 asyncio/coroutines.py:32
+cross	where does runner cleanup call all_tasks and how does that helper work	asyncio/runners.py:199 asyncio/tasks.py:44
+cross	show the gather call for cancelled tasks in runner shutdown and the function definition	asyncio/runners.py:206 asyncio/tasks.py:784
+cross	call and definition of current_task in timeout entry	asyncio/timeouts.py:88 asyncio/tasks.py:37
+cross	how does task representation delegate future state formatting to _future_repr_info show both sites	asyncio/base_tasks.py:10 asyncio/base_futures.py:44
+cross	where does a Future call extract_stack in debug mode and where is it implemented	asyncio/futures.py:85 asyncio/format_helpers.py:70
+cross	call and definition of _future_repr from the Future representation	asyncio/futures.py:89 asyncio/base_futures.py:65
+cross	show InvalidStateError creation when a future result is not ready and its class	asyncio/futures.py:196 asyncio/exceptions.py:17
+cross	where does wrap_future call get_event_loop and where is that function defined	asyncio/futures.py:413 asyncio/events.py:814
+cross	show how a task delegates its representation to _task_repr and include the implementation	asyncio/tasks.py:144 asyncio/base_tasks.py:29
+cross	call and definition of _task_get_stack in task introspection	asyncio/tasks.py:185 asyncio/base_tasks.py:34
+cross	show the timeout context call inside wait_for and the timeout factory definition	asyncio/tasks.py:506 asyncio/timeouts.py:145
+cross	how does run_coroutine_threadsafe use _chain_future show the call and helper	asyncio/tasks.py:995 asyncio/futures.py:362
+cross	where does shield call _get_loop and how is this helper defined	asyncio/tasks.py:955 asyncio/futures.py:298
+cross	show the BrokenBarrierError call for an aborted barrier and its definition	asyncio/locks.py:548 asyncio/exceptions.py:61
+cross	show _format_coroutine usage in task representation and the helper implementation	asyncio/base_tasks.py:22 asyncio/coroutines.py:48
+cross	where does a handle call _format_callback_source for its representation and where is that defined	asyncio/events.py:56 asyncio/format_helpers.py:22
+cross	call and definition of encode_rfc2231 when formatting a three part message parameter	email/message.py:55 email/utils.py:377
+cross	show _has_surrogates usage during message payload retrieval and its definition	email/message.py:303 email/utils.py:47
+cross	which helper decodes the parameter list for a message show the call and decode_params definition	email/message.py:686 email/utils.py:395
+cross	where is collapse_rfc2231_value called to get a filename and how is it implemented	email/message.py:864 email/utils.py:449
+cross	call and definition of unquote for the third element of a parameter tuple	email/message.py:105 email/utils.py:357
+cross	where is CharsetError raised for non ASCII input charset names and where is the class defined	email/charset.py:217 email/errors.py:28
+cross	show the base64mime header_length call when selecting the shortest charset encoding and its implementation	email/charset.py:360 email/base64mime.py:49
+cross	show the quoprimime header_length call for charset encoding selection and its implementation	email/charset.py:361 email/quoprimime.py:84
+cross	call and definition of base64mime body_encode in the charset module	email/charset.py:383 email/base64mime.py:73
+cross	where is the quoted printable body encoder called in charset conversion and where is it defined	email/charset.py:394 email/quoprimime.py:153
+cross	call and definition of quoprimime header_decode when decoding a Q encoded word	email/header.py:123 email/quoprimime.py:292
+cross	show the email header call to base64mime decode and the implementation of decode	email/header.py:130 email/base64mime.py:98
+cross	call and definition of _encode on the charset alias when decoding a header object	email/header.py:81 email/charset.py:155
+cross	show the NoBoundaryInMultipartDefect creation in the feed parser and the class definition	email/feedparser.py:312 email/errors.py:45
+cross	where is CloseBoundaryNotFoundDefect instantiated and where is it declared	email/feedparser.py:437 email/errors.py:51
+cross	show the MissingHeaderBodySeparatorDefect call in the feed parser and the exception definition	email/feedparser.py:233 email/errors.py:60
+cross	call and implementation of decode_b for a base64 message payload	email/message.py:329 email/_encoded_words.py:100
+cross	call and definition of match_to_datetime from TOML value parsing	tomllib/_parser.py:626 tomllib/_re.py:52
+cross	where is match_to_localtime called in the parser and how is it implemented	tomllib/_parser.py:632 tomllib/_re.py:98
+cross	show the match_to_number call in TOML parsing and the conversion function definition	tomllib/_parser.py:639 tomllib/_re.py:104

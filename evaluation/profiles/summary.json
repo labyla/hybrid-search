@@ -1,0 +1,2621 @@
+{
+  "index": {
+    "bge-m3": {
+      "seconds": 565.553,
+      "peak_mib_macos": 1654.9,
+      "chunks": 1324,
+      "inputs": 1323,
+      "truncated": 0,
+      "max_batch": 11,
+      "max_tokens": 1536,
+      "min_batch": 1,
+      "calls": 422
+    },
+    "e5-small": {
+      "seconds": 115.24,
+      "peak_mib_macos": 973.7,
+      "chunks": 1324,
+      "inputs": 1323,
+      "truncated": 41,
+      "max_batch": 11,
+      "max_tokens": 1536,
+      "min_batch": 1,
+      "calls": 405
+    },
+    "jina-code": {
+      "seconds": 225.087,
+      "peak_mib_macos": 1025.5,
+      "chunks": 1324,
+      "inputs": 1323,
+      "truncated": 0,
+      "max_batch": 11,
+      "max_tokens": 1536,
+      "min_batch": 1,
+      "calls": 368
+    }
+  },
+  "original": {
+    "bge-m3": {
+      "n": 360,
+      "top1": 138,
+      "top5": 287,
+      "mrr": 0.5516,
+      "median_ms": 29.202,
+      "p95_ms": 39.738,
+      "tokens": 1756.1,
+      "bytes": 5992.5,
+      "vs_bge_same_language": {
+        "won": 0,
+        "lost": 0,
+        "ci_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "vs_original_bge": {
+        "won": 0,
+        "lost": 0,
+        "ci_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 51,
+          "mrr": 0.7256,
+          "median_ms": 26.536,
+          "p95_ms": 32.404,
+          "tokens": 1741.2,
+          "bytes": 5776.8
+        },
+        "p1": {
+          "n": 100,
+          "top1": 29,
+          "top5": 82,
+          "mrr": 0.5152,
+          "median_ms": 30.234,
+          "p95_ms": 42.248,
+          "tokens": 1736.2,
+          "bytes": 6093.2
+        },
+        "p12": {
+          "n": 100,
+          "top1": 26,
+          "top5": 66,
+          "mrr": 0.4058,
+          "median_ms": 33.164,
+          "p95_ms": 38.986,
+          "tokens": 1729.1,
+          "bytes": 6214.6
+        },
+        "trees": {
+          "n": 100,
+          "top1": 46,
+          "top5": 88,
+          "mrr": 0.6295,
+          "median_ms": 28.359,
+          "p95_ms": 38.697,
+          "tokens": 1811.9,
+          "bytes": 5799.0
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 29,
+          "top5": 82,
+          "mrr": 0.3679,
+          "median_ms": 31.113,
+          "p95_ms": 41.341,
+          "tokens": 1747.2,
+          "bytes": 6107.9
+        },
+        "definition": {
+          "n": 55,
+          "top1": 51,
+          "top5": 55,
+          "mrr": 0.9606,
+          "median_ms": 23.094,
+          "p95_ms": 28.246,
+          "tokens": 1795.8,
+          "bytes": 5957.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 10,
+          "top5": 92,
+          "mrr": 0.4057,
+          "median_ms": 34.356,
+          "p95_ms": 41.207,
+          "tokens": 1733.1,
+          "bytes": 5961.9
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 22.549,
+          "p95_ms": 27.685,
+          "tokens": 2234.1,
+          "bytes": 6329.7
+        },
+        "usage": {
+          "n": 50,
+          "top1": 38,
+          "top5": 48,
+          "mrr": 0.8253,
+          "median_ms": 27.076,
+          "p95_ms": 35.191,
+          "tokens": 1693.0,
+          "bytes": 5733.7
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 83,
+          "top5": 191,
+          "mrr": 0.5493,
+          "median_ms": 29.531,
+          "p95_ms": 39.651,
+          "tokens": 1755.7,
+          "bytes": 6020.3
+        },
+        "True": {
+          "n": 130,
+          "top1": 55,
+          "top5": 96,
+          "mrr": 0.5558,
+          "median_ms": 28.25,
+          "p95_ms": 40.892,
+          "tokens": 1756.8,
+          "bytes": 5943.2
+        }
+      }
+    },
+    "bge-m3+e5-small": {
+      "n": 360,
+      "top1": 138,
+      "top5": 287,
+      "mrr": 0.5536,
+      "median_ms": 40.082,
+      "p95_ms": 53.136,
+      "tokens": 1738.0,
+      "bytes": 5890.7,
+      "vs_bge_same_language": {
+        "won": 10,
+        "lost": 10,
+        "ci_pp": [
+          -2.5,
+          2.5
+        ]
+      },
+      "vs_original_bge": {
+        "won": 10,
+        "lost": 10,
+        "ci_pp": [
+          -2.5,
+          2.5
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 53,
+          "mrr": 0.7331,
+          "median_ms": 35.581,
+          "p95_ms": 44.602,
+          "tokens": 1705.0,
+          "bytes": 5610.4
+        },
+        "p1": {
+          "n": 100,
+          "top1": 32,
+          "top5": 80,
+          "mrr": 0.528,
+          "median_ms": 41.441,
+          "p95_ms": 62.989,
+          "tokens": 1721.3,
+          "bytes": 6018.9
+        },
+        "p12": {
+          "n": 100,
+          "top1": 25,
+          "top5": 69,
+          "mrr": 0.415,
+          "median_ms": 44.89,
+          "p95_ms": 52.688,
+          "tokens": 1703.4,
+          "bytes": 6110.9
+        },
+        "trees": {
+          "n": 100,
+          "top1": 44,
+          "top5": 85,
+          "mrr": 0.6102,
+          "median_ms": 38.395,
+          "p95_ms": 50.694,
+          "tokens": 1809.3,
+          "bytes": 5710.6
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 29,
+          "top5": 84,
+          "mrr": 0.3722,
+          "median_ms": 43.816,
+          "p95_ms": 59.245,
+          "tokens": 1728.9,
+          "bytes": 5997.1
+        },
+        "definition": {
+          "n": 55,
+          "top1": 51,
+          "top5": 55,
+          "mrr": 0.9606,
+          "median_ms": 30.852,
+          "p95_ms": 39.972,
+          "tokens": 1752.1,
+          "bytes": 5741.4
+        },
+        "pair": {
+          "n": 115,
+          "top1": 10,
+          "top5": 91,
+          "mrr": 0.4099,
+          "median_ms": 45.35,
+          "p95_ms": 54.162,
+          "tokens": 1728.3,
+          "bytes": 5914.9
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 30.283,
+          "p95_ms": 36.563,
+          "tokens": 2149.8,
+          "bytes": 6101.2
+        },
+        "usage": {
+          "n": 50,
+          "top1": 38,
+          "top5": 47,
+          "mrr": 0.819,
+          "median_ms": 36.433,
+          "p95_ms": 44.848,
+          "tokens": 1686.3,
+          "bytes": 5680.6
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 190,
+          "mrr": 0.5538,
+          "median_ms": 40.495,
+          "p95_ms": 53.191,
+          "tokens": 1741.7,
+          "bytes": 5962.8
+        },
+        "True": {
+          "n": 130,
+          "top1": 54,
+          "top5": 97,
+          "mrr": 0.5532,
+          "median_ms": 38.996,
+          "p95_ms": 52.688,
+          "tokens": 1731.6,
+          "bytes": 5763.2
+        }
+      }
+    },
+    "bge-m3+jina-code": {
+      "n": 360,
+      "top1": 138,
+      "top5": 288,
+      "mrr": 0.5563,
+      "median_ms": 46.413,
+      "p95_ms": 62.705,
+      "tokens": 1711.5,
+      "bytes": 5789.0,
+      "vs_bge_same_language": {
+        "won": 8,
+        "lost": 7,
+        "ci_pp": [
+          -1.9,
+          2.5
+        ]
+      },
+      "vs_original_bge": {
+        "won": 8,
+        "lost": 7,
+        "ci_pp": [
+          -1.9,
+          2.5
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 54,
+          "mrr": 0.7356,
+          "median_ms": 40.65,
+          "p95_ms": 53.722,
+          "tokens": 1707.4,
+          "bytes": 5627.2
+        },
+        "p1": {
+          "n": 100,
+          "top1": 30,
+          "top5": 81,
+          "mrr": 0.5205,
+          "median_ms": 47.52,
+          "p95_ms": 70.593,
+          "tokens": 1656.3,
+          "bytes": 5779.4
+        },
+        "p12": {
+          "n": 100,
+          "top1": 25,
+          "top5": 65,
+          "mrr": 0.4103,
+          "median_ms": 51.829,
+          "p95_ms": 63.027,
+          "tokens": 1700.5,
+          "bytes": 6047.0
+        },
+        "trees": {
+          "n": 100,
+          "top1": 46,
+          "top5": 88,
+          "mrr": 0.6305,
+          "median_ms": 44.573,
+          "p95_ms": 57.812,
+          "tokens": 1780.0,
+          "bytes": 5637.6
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 28,
+          "top5": 81,
+          "mrr": 0.3654,
+          "median_ms": 50.944,
+          "p95_ms": 69.085,
+          "tokens": 1671.1,
+          "bytes": 5770.0
+        },
+        "definition": {
+          "n": 55,
+          "top1": 51,
+          "top5": 55,
+          "mrr": 0.9606,
+          "median_ms": 36.047,
+          "p95_ms": 43.716,
+          "tokens": 1766.8,
+          "bytes": 5809.4
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 95,
+          "mrr": 0.4238,
+          "median_ms": 50.628,
+          "p95_ms": 65.137,
+          "tokens": 1707.7,
+          "bytes": 5840.7
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 34.806,
+          "p95_ms": 42.044,
+          "tokens": 2111.3,
+          "bytes": 5937
+        },
+        "usage": {
+          "n": 50,
+          "top1": 38,
+          "top5": 47,
+          "mrr": 0.824,
+          "median_ms": 41.387,
+          "p95_ms": 54.865,
+          "tokens": 1684.0,
+          "bytes": 5667.2
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 193,
+          "mrr": 0.5624,
+          "median_ms": 44.583,
+          "p95_ms": 60.112,
+          "tokens": 1722.4,
+          "bytes": 5886.0
+        },
+        "True": {
+          "n": 130,
+          "top1": 54,
+          "top5": 95,
+          "mrr": 0.5455,
+          "median_ms": 50.299,
+          "p95_ms": 69.085,
+          "tokens": 1692.1,
+          "bytes": 5617.4
+        }
+      }
+    },
+    "e5-small": {
+      "n": 360,
+      "top1": 133,
+      "top5": 271,
+      "mrr": 0.537,
+      "median_ms": 9.98,
+      "p95_ms": 15.344,
+      "tokens": 1723.1,
+      "bytes": 5777.3,
+      "vs_bge_same_language": {
+        "won": 11,
+        "lost": 27,
+        "ci_pp": [
+          -7.8,
+          -1.1
+        ]
+      },
+      "vs_original_bge": {
+        "won": 11,
+        "lost": 27,
+        "ci_pp": [
+          -7.8,
+          -1.1
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 53,
+          "mrr": 0.7422,
+          "median_ms": 8.67,
+          "p95_ms": 14.486,
+          "tokens": 1687.3,
+          "bytes": 5481.7
+        },
+        "p1": {
+          "n": 100,
+          "top1": 29,
+          "top5": 74,
+          "mrr": 0.4877,
+          "median_ms": 10.643,
+          "p95_ms": 21.35,
+          "tokens": 1701.6,
+          "bytes": 5898.7
+        },
+        "p12": {
+          "n": 100,
+          "top1": 27,
+          "top5": 65,
+          "mrr": 0.436,
+          "median_ms": 10.555,
+          "p95_ms": 14.477,
+          "tokens": 1673.1,
+          "bytes": 6005.9
+        },
+        "trees": {
+          "n": 100,
+          "top1": 40,
+          "top5": 79,
+          "mrr": 0.5642,
+          "median_ms": 9.625,
+          "p95_ms": 13.324,
+          "tokens": 1816.1,
+          "bytes": 5604.6
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 29,
+          "top5": 70,
+          "mrr": 0.3441,
+          "median_ms": 11.621,
+          "p95_ms": 18.555,
+          "tokens": 1693.7,
+          "bytes": 5827.4
+        },
+        "definition": {
+          "n": 55,
+          "top1": 49,
+          "top5": 55,
+          "mrr": 0.9424,
+          "median_ms": 7.733,
+          "p95_ms": 12.842,
+          "tokens": 1738.7,
+          "bytes": 5585.9
+        },
+        "pair": {
+          "n": 115,
+          "top1": 8,
+          "top5": 90,
+          "mrr": 0.4051,
+          "median_ms": 10.232,
+          "p95_ms": 15.344,
+          "tokens": 1725.1,
+          "bytes": 5861.7
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 7.625,
+          "p95_ms": 8.71,
+          "tokens": 1984.9,
+          "bytes": 5637.4
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 46,
+          "mrr": 0.8033,
+          "median_ms": 9.131,
+          "p95_ms": 10.795,
+          "tokens": 1725.3,
+          "bytes": 5691.2
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 182,
+          "mrr": 0.5512,
+          "median_ms": 10.36,
+          "p95_ms": 15.486,
+          "tokens": 1728.8,
+          "bytes": 5894.8
+        },
+        "True": {
+          "n": 130,
+          "top1": 49,
+          "top5": 89,
+          "mrr": 0.5119,
+          "median_ms": 9.66,
+          "p95_ms": 14.486,
+          "tokens": 1713.0,
+          "bytes": 5569.5
+        }
+      }
+    },
+    "jina-code": {
+      "n": 360,
+      "top1": 127,
+      "top5": 267,
+      "mrr": 0.5157,
+      "median_ms": 15.834,
+      "p95_ms": 26.551,
+      "tokens": 1664.7,
+      "bytes": 5558.4,
+      "vs_bge_same_language": {
+        "won": 12,
+        "lost": 32,
+        "ci_pp": [
+          -9.2,
+          -1.9
+        ]
+      },
+      "vs_original_bge": {
+        "won": 12,
+        "lost": 32,
+        "ci_pp": [
+          -9.2,
+          -1.9
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 54,
+          "mrr": 0.7472,
+          "median_ms": 13.812,
+          "p95_ms": 19.557,
+          "tokens": 1701.4,
+          "bytes": 5532.9
+        },
+        "p1": {
+          "n": 100,
+          "top1": 24,
+          "top5": 74,
+          "mrr": 0.4517,
+          "median_ms": 16.097,
+          "p95_ms": 27.953,
+          "tokens": 1580.8,
+          "bytes": 5469.0
+        },
+        "p12": {
+          "n": 100,
+          "top1": 25,
+          "top5": 60,
+          "mrr": 0.3863,
+          "median_ms": 17.9,
+          "p95_ms": 27.839,
+          "tokens": 1605.6,
+          "bytes": 5691.8
+        },
+        "trees": {
+          "n": 100,
+          "top1": 41,
+          "top5": 79,
+          "mrr": 0.5703,
+          "median_ms": 15.771,
+          "p95_ms": 22.846,
+          "tokens": 1785.5,
+          "bytes": 5529.8
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 20,
+          "top5": 63,
+          "mrr": 0.2694,
+          "median_ms": 18.87,
+          "p95_ms": 28.067,
+          "tokens": 1591.6,
+          "bytes": 5401.8
+        },
+        "definition": {
+          "n": 55,
+          "top1": 49,
+          "top5": 55,
+          "mrr": 0.9424,
+          "median_ms": 12.896,
+          "p95_ms": 17.862,
+          "tokens": 1718.7,
+          "bytes": 5587.5
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 92,
+          "mrr": 0.4229,
+          "median_ms": 16.782,
+          "p95_ms": 26.698,
+          "tokens": 1682.7,
+          "bytes": 5716.6
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 12.213,
+          "p95_ms": 14.704,
+          "tokens": 1936,
+          "bytes": 5425
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 47,
+          "mrr": 0.8037,
+          "median_ms": 14.559,
+          "p95_ms": 21.132,
+          "tokens": 1699.4,
+          "bytes": 5596.6
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 190,
+          "mrr": 0.5551,
+          "median_ms": 14.686,
+          "p95_ms": 20.91,
+          "tokens": 1710.0,
+          "bytes": 5811.3
+        },
+        "True": {
+          "n": 130,
+          "top1": 43,
+          "top5": 77,
+          "mrr": 0.446,
+          "median_ms": 20.214,
+          "p95_ms": 29.882,
+          "tokens": 1584.4,
+          "bytes": 5111.2
+        }
+      }
+    },
+    "jina-code+e5-small": {
+      "n": 360,
+      "top1": 131,
+      "top5": 274,
+      "mrr": 0.5348,
+      "median_ms": 26.569,
+      "p95_ms": 39.348,
+      "tokens": 1686.4,
+      "bytes": 5643.9,
+      "vs_bge_same_language": {
+        "won": 14,
+        "lost": 27,
+        "ci_pp": [
+          -7.2,
+          -0.3
+        ]
+      },
+      "vs_original_bge": {
+        "won": 14,
+        "lost": 27,
+        "ci_pp": [
+          -7.2,
+          -0.3
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 37,
+          "top5": 55,
+          "mrr": 0.7447,
+          "median_ms": 22.529,
+          "p95_ms": 34.324,
+          "tokens": 1689.1,
+          "bytes": 5444.4
+        },
+        "p1": {
+          "n": 100,
+          "top1": 27,
+          "top5": 75,
+          "mrr": 0.4807,
+          "median_ms": 27.228,
+          "p95_ms": 50.5,
+          "tokens": 1628.0,
+          "bytes": 5660.5
+        },
+        "p12": {
+          "n": 100,
+          "top1": 27,
+          "top5": 65,
+          "mrr": 0.4322,
+          "median_ms": 29.507,
+          "p95_ms": 39.258,
+          "tokens": 1658.6,
+          "bytes": 5890.0
+        },
+        "trees": {
+          "n": 100,
+          "top1": 40,
+          "top5": 79,
+          "mrr": 0.5657,
+          "median_ms": 25.858,
+          "p95_ms": 33.385,
+          "tokens": 1771.0,
+          "bytes": 5500.8
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 23,
+          "top5": 71,
+          "mrr": 0.3174,
+          "median_ms": 30.368,
+          "p95_ms": 47.256,
+          "tokens": 1635.7,
+          "bytes": 5606.8
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 20.828,
+          "p95_ms": 29.134,
+          "tokens": 1726.7,
+          "bytes": 5548
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 92,
+          "mrr": 0.4233,
+          "median_ms": 27.659,
+          "p95_ms": 39.258,
+          "tokens": 1689.9,
+          "bytes": 5759.9
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 19.665,
+          "p95_ms": 24.302,
+          "tokens": 1935,
+          "bytes": 5356.5
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 46,
+          "mrr": 0.805,
+          "median_ms": 23.857,
+          "p95_ms": 30.73,
+          "tokens": 1716.0,
+          "bytes": 5636.3
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 86,
+          "top5": 186,
+          "mrr": 0.5613,
+          "median_ms": 25.213,
+          "p95_ms": 36.798,
+          "tokens": 1716.9,
+          "bytes": 5842.7
+        },
+        "True": {
+          "n": 130,
+          "top1": 45,
+          "top5": 88,
+          "mrr": 0.4879,
+          "median_ms": 30.429,
+          "p95_ms": 44.0,
+          "tokens": 1632.5,
+          "bytes": 5292.0
+        }
+      }
+    }
+  },
+  "english": {
+    "bge-m3": {
+      "n": 360,
+      "top1": 142,
+      "top5": 299,
+      "mrr": 0.5732,
+      "median_ms": 29.469,
+      "p95_ms": 39.738,
+      "tokens": 1760.5,
+      "bytes": 6044.6,
+      "vs_bge_same_language": {
+        "won": 0,
+        "lost": 0,
+        "ci_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "vs_original_bge": {
+        "won": 17,
+        "lost": 5,
+        "ci_pp": [
+          0.8,
+          5.8
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 53,
+          "mrr": 0.7506,
+          "median_ms": 26.309,
+          "p95_ms": 31.619,
+          "tokens": 1735.3,
+          "bytes": 5786.2
+        },
+        "p1": {
+          "n": 100,
+          "top1": 30,
+          "top5": 85,
+          "mrr": 0.5297,
+          "median_ms": 30.62,
+          "p95_ms": 41.341,
+          "tokens": 1739.4,
+          "bytes": 6114.7
+        },
+        "p12": {
+          "n": 100,
+          "top1": 31,
+          "top5": 74,
+          "mrr": 0.4718,
+          "median_ms": 32.987,
+          "p95_ms": 39.389,
+          "tokens": 1731.5,
+          "bytes": 6330.4
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 87,
+          "mrr": 0.6117,
+          "median_ms": 28.522,
+          "p95_ms": 39.174,
+          "tokens": 1825.6,
+          "bytes": 5843.8
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 94,
+          "mrr": 0.4273,
+          "median_ms": 30.823,
+          "p95_ms": 39.767,
+          "tokens": 1741.8,
+          "bytes": 6171.1
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 23.568,
+          "p95_ms": 28.487,
+          "tokens": 1791.7,
+          "bytes": 5935.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 93,
+          "mrr": 0.4203,
+          "median_ms": 34.554,
+          "p95_ms": 41.403,
+          "tokens": 1743.2,
+          "bytes": 6024.7
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 23.405,
+          "p95_ms": 27.087,
+          "tokens": 2240.7,
+          "bytes": 6363.8
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 47,
+          "mrr": 0.8027,
+          "median_ms": 27.02,
+          "p95_ms": 36.561,
+          "tokens": 1718.2,
+          "bytes": 5817.7
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 83,
+          "top5": 191,
+          "mrr": 0.5493,
+          "median_ms": 29.531,
+          "p95_ms": 39.651,
+          "tokens": 1755.7,
+          "bytes": 6020.3
+        },
+        "True": {
+          "n": 130,
+          "top1": 59,
+          "top5": 108,
+          "mrr": 0.6155,
+          "median_ms": 28.918,
+          "p95_ms": 40.304,
+          "tokens": 1768.8,
+          "bytes": 6087.7
+        }
+      }
+    },
+    "bge-m3+e5-small": {
+      "n": 360,
+      "top1": 141,
+      "top5": 298,
+      "mrr": 0.5731,
+      "median_ms": 40.082,
+      "p95_ms": 53.232,
+      "tokens": 1749.2,
+      "bytes": 5988.9,
+      "vs_bge_same_language": {
+        "won": 8,
+        "lost": 9,
+        "ci_pp": [
+          -2.5,
+          1.9
+        ]
+      },
+      "vs_original_bge": {
+        "won": 24,
+        "lost": 13,
+        "ci_pp": [
+          0.0,
+          6.4
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 54,
+          "mrr": 0.7539,
+          "median_ms": 35.079,
+          "p95_ms": 44.005,
+          "tokens": 1736.8,
+          "bytes": 5755.8
+        },
+        "p1": {
+          "n": 100,
+          "top1": 32,
+          "top5": 83,
+          "mrr": 0.541,
+          "median_ms": 41.463,
+          "p95_ms": 61.229,
+          "tokens": 1732.1,
+          "bytes": 6085.5
+        },
+        "p12": {
+          "n": 100,
+          "top1": 31,
+          "top5": 76,
+          "mrr": 0.4832,
+          "median_ms": 44.275,
+          "p95_ms": 53.136,
+          "tokens": 1703.2,
+          "bytes": 6218.8
+        },
+        "trees": {
+          "n": 100,
+          "top1": 40,
+          "top5": 85,
+          "mrr": 0.5867,
+          "median_ms": 38.395,
+          "p95_ms": 51.689,
+          "tokens": 1819.7,
+          "bytes": 5802.1
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 34,
+          "top5": 96,
+          "mrr": 0.4381,
+          "median_ms": 43.181,
+          "p95_ms": 55.103,
+          "tokens": 1743.1,
+          "bytes": 6135.0
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 31.516,
+          "p95_ms": 39.972,
+          "tokens": 1753.9,
+          "bytes": 5779.2
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 91,
+          "mrr": 0.4171,
+          "median_ms": 45.807,
+          "p95_ms": 54.879,
+          "tokens": 1729.5,
+          "bytes": 5981.5
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 30.825,
+          "p95_ms": 35.421,
+          "tokens": 2197.2,
+          "bytes": 6226.8
+        },
+        "usage": {
+          "n": 50,
+          "top1": 36,
+          "top5": 46,
+          "mrr": 0.7813,
+          "median_ms": 35.71,
+          "p95_ms": 46.408,
+          "tokens": 1715.6,
+          "bytes": 5808.9
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 190,
+          "mrr": 0.5538,
+          "median_ms": 40.495,
+          "p95_ms": 53.191,
+          "tokens": 1741.7,
+          "bytes": 5962.8
+        },
+        "True": {
+          "n": 130,
+          "top1": 57,
+          "top5": 108,
+          "mrr": 0.6072,
+          "median_ms": 39.166,
+          "p95_ms": 54.628,
+          "tokens": 1762.5,
+          "bytes": 6035
+        }
+      }
+    },
+    "bge-m3+jina-code": {
+      "n": 360,
+      "top1": 144,
+      "top5": 300,
+      "mrr": 0.5814,
+      "median_ms": 44.232,
+      "p95_ms": 60.112,
+      "tokens": 1725.2,
+      "bytes": 5901.6,
+      "vs_bge_same_language": {
+        "won": 10,
+        "lost": 9,
+        "ci_pp": [
+          -2.2,
+          2.8
+        ]
+      },
+      "vs_original_bge": {
+        "won": 25,
+        "lost": 12,
+        "ci_pp": [
+          0.3,
+          6.9
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 39,
+          "top5": 55,
+          "mrr": 0.7656,
+          "median_ms": 39.896,
+          "p95_ms": 48.02,
+          "tokens": 1716.7,
+          "bytes": 5686.2
+        },
+        "p1": {
+          "n": 100,
+          "top1": 31,
+          "top5": 85,
+          "mrr": 0.5443,
+          "median_ms": 45.873,
+          "p95_ms": 63.686,
+          "tokens": 1692.5,
+          "bytes": 5923.6
+        },
+        "p12": {
+          "n": 100,
+          "top1": 31,
+          "top5": 74,
+          "mrr": 0.4785,
+          "median_ms": 48.965,
+          "p95_ms": 58.317,
+          "tokens": 1688.3,
+          "bytes": 6152.3
+        },
+        "trees": {
+          "n": 100,
+          "top1": 43,
+          "top5": 86,
+          "mrr": 0.611,
+          "median_ms": 42.98,
+          "p95_ms": 56.931,
+          "tokens": 1800.0,
+          "bytes": 5758.3
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 36,
+          "top5": 95,
+          "mrr": 0.4436,
+          "median_ms": 47.909,
+          "p95_ms": 61.073,
+          "tokens": 1698.3,
+          "bytes": 5978.4
+        },
+        "definition": {
+          "n": 55,
+          "top1": 50,
+          "top5": 55,
+          "mrr": 0.9515,
+          "median_ms": 35.529,
+          "p95_ms": 43.712,
+          "tokens": 1752.8,
+          "bytes": 5794.9
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 95,
+          "mrr": 0.4314,
+          "median_ms": 50.355,
+          "p95_ms": 61.228,
+          "tokens": 1716.1,
+          "bytes": 5925.6
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 35.684,
+          "p95_ms": 41.134,
+          "tokens": 2185.1,
+          "bytes": 6145.5
+        },
+        "usage": {
+          "n": 50,
+          "top1": 37,
+          "top5": 45,
+          "mrr": 0.794,
+          "median_ms": 40.65,
+          "p95_ms": 51.962,
+          "tokens": 1694,
+          "bytes": 5715.7
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 193,
+          "mrr": 0.5624,
+          "median_ms": 44.583,
+          "p95_ms": 60.112,
+          "tokens": 1722.4,
+          "bytes": 5886.0
+        },
+        "True": {
+          "n": 130,
+          "top1": 60,
+          "top5": 107,
+          "mrr": 0.6151,
+          "median_ms": 43.348,
+          "p95_ms": 60.114,
+          "tokens": 1730.2,
+          "bytes": 5929.4
+        }
+      }
+    },
+    "e5-small": {
+      "n": 360,
+      "top1": 140,
+      "top5": 288,
+      "mrr": 0.5664,
+      "median_ms": 9.941,
+      "p95_ms": 15.302,
+      "tokens": 1738.0,
+      "bytes": 5917.5,
+      "vs_bge_same_language": {
+        "won": 10,
+        "lost": 21,
+        "ci_pp": [
+          -6.1,
+          0.0
+        ]
+      },
+      "vs_original_bge": {
+        "won": 25,
+        "lost": 24,
+        "ci_pp": [
+          -3.6,
+          4.2
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 39,
+          "top5": 54,
+          "mrr": 0.7672,
+          "median_ms": 8.522,
+          "p95_ms": 12.309,
+          "tokens": 1713.6,
+          "bytes": 5636.7
+        },
+        "p1": {
+          "n": 100,
+          "top1": 30,
+          "top5": 79,
+          "mrr": 0.5098,
+          "median_ms": 10.509,
+          "p95_ms": 21.35,
+          "tokens": 1714.3,
+          "bytes": 5989.7
+        },
+        "p12": {
+          "n": 100,
+          "top1": 33,
+          "top5": 74,
+          "mrr": 0.5093,
+          "median_ms": 10.81,
+          "p95_ms": 14.936,
+          "tokens": 1691.4,
+          "bytes": 6195.1
+        },
+        "trees": {
+          "n": 100,
+          "top1": 38,
+          "top5": 81,
+          "mrr": 0.5597,
+          "median_ms": 9.648,
+          "p95_ms": 13.324,
+          "tokens": 1823.1,
+          "bytes": 5736.3
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 37,
+          "top5": 88,
+          "mrr": 0.4329,
+          "median_ms": 11.362,
+          "p95_ms": 16.586,
+          "tokens": 1719.9,
+          "bytes": 6055.0
+        },
+        "definition": {
+          "n": 55,
+          "top1": 49,
+          "top5": 55,
+          "mrr": 0.9424,
+          "median_ms": 7.911,
+          "p95_ms": 12.862,
+          "tokens": 1727.2,
+          "bytes": 5613.6
+        },
+        "pair": {
+          "n": 115,
+          "top1": 9,
+          "top5": 90,
+          "mrr": 0.4125,
+          "median_ms": 10.378,
+          "p95_ms": 15.344,
+          "tokens": 1733.5,
+          "bytes": 5944.0
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 7.42,
+          "p95_ms": 8.483,
+          "tokens": 2044.6,
+          "bytes": 5868
+        },
+        "usage": {
+          "n": 50,
+          "top1": 35,
+          "top5": 45,
+          "mrr": 0.7673,
+          "median_ms": 9.259,
+          "p95_ms": 10.795,
+          "tokens": 1746.4,
+          "bytes": 5843.5
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 182,
+          "mrr": 0.5512,
+          "median_ms": 10.36,
+          "p95_ms": 15.486,
+          "tokens": 1728.8,
+          "bytes": 5894.8
+        },
+        "True": {
+          "n": 130,
+          "top1": 56,
+          "top5": 106,
+          "mrr": 0.5935,
+          "median_ms": 9.607,
+          "p95_ms": 14.936,
+          "tokens": 1754.3,
+          "bytes": 5957.9
+        }
+      }
+    },
+    "jina-code": {
+      "n": 360,
+      "top1": 141,
+      "top5": 292,
+      "mrr": 0.5682,
+      "median_ms": 14.56,
+      "p95_ms": 20.698,
+      "tokens": 1707.2,
+      "bytes": 5799.3,
+      "vs_bge_same_language": {
+        "won": 15,
+        "lost": 22,
+        "ci_pp": [
+          -5.3,
+          1.4
+        ]
+      },
+      "vs_original_bge": {
+        "won": 26,
+        "lost": 21,
+        "ci_pp": [
+          -2.2,
+          5.3
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 38,
+          "top5": 56,
+          "mrr": 0.7644,
+          "median_ms": 13.41,
+          "p95_ms": 16.969,
+          "tokens": 1716.7,
+          "bytes": 5620.3
+        },
+        "p1": {
+          "n": 100,
+          "top1": 28,
+          "top5": 82,
+          "mrr": 0.5042,
+          "median_ms": 14.636,
+          "p95_ms": 25.384,
+          "tokens": 1666.6,
+          "bytes": 5779.1
+        },
+        "p12": {
+          "n": 100,
+          "top1": 34,
+          "top5": 70,
+          "mrr": 0.4888,
+          "median_ms": 15.988,
+          "p95_ms": 20.698,
+          "tokens": 1677.4,
+          "bytes": 6069.4
+        },
+        "trees": {
+          "n": 100,
+          "top1": 41,
+          "top5": 84,
+          "mrr": 0.5938,
+          "median_ms": 14.352,
+          "p95_ms": 18.148,
+          "tokens": 1772,
+          "bytes": 5656.7
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 35,
+          "top5": 89,
+          "mrr": 0.4155,
+          "median_ms": 16.047,
+          "p95_ms": 23.789,
+          "tokens": 1675.7,
+          "bytes": 5879.3
+        },
+        "definition": {
+          "n": 55,
+          "top1": 49,
+          "top5": 55,
+          "mrr": 0.9424,
+          "median_ms": 12.409,
+          "p95_ms": 15.389,
+          "tokens": 1698.9,
+          "bytes": 5585.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 93,
+          "mrr": 0.4323,
+          "median_ms": 15.294,
+          "p95_ms": 20.285,
+          "tokens": 1726.6,
+          "bytes": 5882.9
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 12.657,
+          "p95_ms": 13.841,
+          "tokens": 2009,
+          "bytes": 5645.7
+        },
+        "usage": {
+          "n": 50,
+          "top1": 36,
+          "top5": 45,
+          "mrr": 0.7797,
+          "median_ms": 13.472,
+          "p95_ms": 16.347,
+          "tokens": 1693.4,
+          "bytes": 5664.4
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 84,
+          "top5": 190,
+          "mrr": 0.5551,
+          "median_ms": 14.686,
+          "p95_ms": 20.91,
+          "tokens": 1710.0,
+          "bytes": 5811.3
+        },
+        "True": {
+          "n": 130,
+          "top1": 57,
+          "top5": 102,
+          "mrr": 0.5913,
+          "median_ms": 14.447,
+          "p95_ms": 19.929,
+          "tokens": 1702.2,
+          "bytes": 5778.1
+        }
+      }
+    },
+    "jina-code+e5-small": {
+      "n": 360,
+      "top1": 144,
+      "top5": 295,
+      "mrr": 0.578,
+      "median_ms": 24.867,
+      "p95_ms": 35.669,
+      "tokens": 1716.6,
+      "bytes": 5839.9,
+      "vs_bge_same_language": {
+        "won": 15,
+        "lost": 19,
+        "ci_pp": [
+          -4.2,
+          1.9
+        ]
+      },
+      "vs_original_bge": {
+        "won": 29,
+        "lost": 21,
+        "ci_pp": [
+          -1.7,
+          6.1
+        ]
+      },
+      "corpus": {
+        "p0": {
+          "n": 60,
+          "top1": 39,
+          "top5": 56,
+          "mrr": 0.7739,
+          "median_ms": 22.311,
+          "p95_ms": 27.971,
+          "tokens": 1708.9,
+          "bytes": 5582.6
+        },
+        "p1": {
+          "n": 100,
+          "top1": 29,
+          "top5": 83,
+          "mrr": 0.5218,
+          "median_ms": 25.508,
+          "p95_ms": 45.853,
+          "tokens": 1695.6,
+          "bytes": 5916.2
+        },
+        "p12": {
+          "n": 100,
+          "top1": 36,
+          "top5": 74,
+          "mrr": 0.517,
+          "median_ms": 26.702,
+          "p95_ms": 35.669,
+          "tokens": 1666.1,
+          "bytes": 6050.8
+        },
+        "trees": {
+          "n": 100,
+          "top1": 40,
+          "top5": 82,
+          "mrr": 0.5777,
+          "median_ms": 24.021,
+          "p95_ms": 30.748,
+          "tokens": 1792.6,
+          "bytes": 5706.9
+        }
+      },
+      "kind": {
+        "behavior": {
+          "n": 130,
+          "top1": 39,
+          "top5": 93,
+          "mrr": 0.4499,
+          "median_ms": 27.826,
+          "p95_ms": 40.908,
+          "tokens": 1688.9,
+          "bytes": 5931.8
+        },
+        "definition": {
+          "n": 55,
+          "top1": 49,
+          "top5": 55,
+          "mrr": 0.9424,
+          "median_ms": 20.24,
+          "p95_ms": 28.088,
+          "tokens": 1716.7,
+          "bytes": 5601.7
+        },
+        "pair": {
+          "n": 115,
+          "top1": 11,
+          "top5": 92,
+          "mrr": 0.4303,
+          "median_ms": 25.891,
+          "p95_ms": 35.867,
+          "tokens": 1726.8,
+          "bytes": 5909.0
+        },
+        "test": {
+          "n": 10,
+          "top1": 10,
+          "top5": 10,
+          "mrr": 1.0,
+          "median_ms": 19.714,
+          "p95_ms": 22.14,
+          "tokens": 2007.8,
+          "bytes": 5602.2
+        },
+        "usage": {
+          "n": 50,
+          "top1": 35,
+          "top5": 45,
+          "mrr": 0.7657,
+          "median_ms": 23.076,
+          "p95_ms": 25.831,
+          "tokens": 1706.6,
+          "bytes": 5751.4
+        }
+      },
+      "ru": {
+        "False": {
+          "n": 230,
+          "top1": 86,
+          "top5": 186,
+          "mrr": 0.5613,
+          "median_ms": 25.213,
+          "p95_ms": 36.798,
+          "tokens": 1716.9,
+          "bytes": 5842.7
+        },
+        "True": {
+          "n": 130,
+          "top1": 58,
+          "top5": 109,
+          "mrr": 0.6076,
+          "median_ms": 24.379,
+          "p95_ms": 34.422,
+          "tokens": 1716.0,
+          "bytes": 5834.8
+        }
+      }
+    }
+  },
+  "translations": {
+    "bge-m3": {
+      "before": {
+        "n": 130,
+        "top1": 55,
+        "top5": 96,
+        "mrr": 0.5558,
+        "median_ms": 28.25,
+        "p95_ms": 40.892,
+        "tokens": 1756.8,
+        "bytes": 5943.2
+      },
+      "after": {
+        "n": 130,
+        "top1": 59,
+        "top5": 108,
+        "mrr": 0.6155,
+        "median_ms": 28.918,
+        "p95_ms": 40.304,
+        "tokens": 1768.8,
+        "bytes": 6087.7
+      },
+      "change": {
+        "won": 17,
+        "lost": 5,
+        "ci_pp": [
+          2.3,
+          16.2
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 11,
+            "top5": 22,
+            "mrr": 0.2895,
+            "median_ms": 32.143,
+            "p95_ms": 43.879,
+            "tokens": 1756.9,
+            "bytes": 6066.0
+          },
+          {
+            "n": 51,
+            "top1": 16,
+            "top5": 34,
+            "mrr": 0.4408,
+            "median_ms": 30.01,
+            "p95_ms": 41.166,
+            "tokens": 1743.2,
+            "bytes": 6227.1
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 20,
+            "top5": 21,
+            "mrr": 0.9683,
+            "median_ms": 22.969,
+            "p95_ms": 26.832,
+            "tokens": 1819.2,
+            "bytes": 5937.9
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 23.71,
+            "p95_ms": 27.988,
+            "tokens": 1808.7,
+            "bytes": 5880.5
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 4,
+            "top5": 29,
+            "mrr": 0.4603,
+            "median_ms": 34.956,
+            "p95_ms": 40.892,
+            "tokens": 1726.5,
+            "bytes": 5878.6
+          },
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.5098,
+            "median_ms": 35.714,
+            "p95_ms": 43.079,
+            "tokens": 1760.6,
+            "bytes": 6091.3
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 22.648,
+            "p95_ms": 27.685,
+            "tokens": 2088,
+            "bytes": 6089.3
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 25.41,
+            "p95_ms": 26.419,
+            "tokens": 2110,
+            "bytes": 6203
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 17,
+            "top5": 21,
+            "mrr": 0.881,
+            "median_ms": 27.093,
+            "p95_ms": 35.191,
+            "tokens": 1695.8,
+            "bytes": 5733.7
+          },
+          {
+            "n": 21,
+            "top1": 16,
+            "top5": 20,
+            "mrr": 0.827,
+            "median_ms": 26.356,
+            "p95_ms": 36.561,
+            "tokens": 1755.8,
+            "bytes": 5933.9
+          }
+        ]
+      }
+    },
+    "bge-m3+e5-small": {
+      "before": {
+        "n": 130,
+        "top1": 54,
+        "top5": 97,
+        "mrr": 0.5532,
+        "median_ms": 38.996,
+        "p95_ms": 52.688,
+        "tokens": 1731.6,
+        "bytes": 5763.2
+      },
+      "after": {
+        "n": 130,
+        "top1": 57,
+        "top5": 108,
+        "mrr": 0.6072,
+        "median_ms": 39.166,
+        "p95_ms": 54.628,
+        "tokens": 1762.5,
+        "bytes": 6035
+      },
+      "change": {
+        "won": 17,
+        "lost": 6,
+        "ci_pp": [
+          1.5,
+          15.4
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 10,
+            "top5": 23,
+            "mrr": 0.2778,
+            "median_ms": 42.601,
+            "p95_ms": 62.873,
+            "tokens": 1728.9,
+            "bytes": 5864.5
+          },
+          {
+            "n": 51,
+            "top1": 15,
+            "top5": 35,
+            "mrr": 0.4458,
+            "median_ms": 41.393,
+            "p95_ms": 55.981,
+            "tokens": 1765.0,
+            "bytes": 6216
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 20,
+            "top5": 21,
+            "mrr": 0.9683,
+            "median_ms": 30.467,
+            "p95_ms": 35.57,
+            "tokens": 1764.7,
+            "bytes": 5618.6
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 31.591,
+            "p95_ms": 37.762,
+            "tokens": 1769.5,
+            "bytes": 5717.4
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 4,
+            "top5": 29,
+            "mrr": 0.4706,
+            "median_ms": 45.127,
+            "p95_ms": 52.688,
+            "tokens": 1732.2,
+            "bytes": 5804.1
+          },
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 29,
+            "mrr": 0.4951,
+            "median_ms": 45.993,
+            "p95_ms": 54.879,
+            "tokens": 1736.2,
+            "bytes": 6029.4
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 31.124,
+            "p95_ms": 36.563,
+            "tokens": 1861.3,
+            "bytes": 5456.3
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 33.266,
+            "p95_ms": 34.319,
+            "tokens": 2019.3,
+            "bytes": 5875
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 17,
+            "top5": 21,
+            "mrr": 0.877,
+            "median_ms": 36.017,
+            "p95_ms": 44.848,
+            "tokens": 1685.6,
+            "bytes": 5639.7
+          },
+          {
+            "n": 21,
+            "top1": 15,
+            "top5": 20,
+            "mrr": 0.7873,
+            "median_ms": 35.302,
+            "p95_ms": 46.408,
+            "tokens": 1755.3,
+            "bytes": 5945.0
+          }
+        ]
+      }
+    },
+    "bge-m3+jina-code": {
+      "before": {
+        "n": 130,
+        "top1": 54,
+        "top5": 95,
+        "mrr": 0.5455,
+        "median_ms": 50.299,
+        "p95_ms": 69.085,
+        "tokens": 1692.1,
+        "bytes": 5617.4
+      },
+      "after": {
+        "n": 130,
+        "top1": 60,
+        "top5": 107,
+        "mrr": 0.6151,
+        "median_ms": 43.348,
+        "p95_ms": 60.114,
+        "tokens": 1730.2,
+        "bytes": 5929.4
+      },
+      "change": {
+        "won": 20,
+        "lost": 8,
+        "ci_pp": [
+          1.5,
+          16.9
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 9,
+            "top5": 20,
+            "mrr": 0.2471,
+            "median_ms": 55.653,
+            "p95_ms": 77.699,
+            "tokens": 1645.4,
+            "bytes": 5543.1
+          },
+          {
+            "n": 51,
+            "top1": 17,
+            "top5": 34,
+            "mrr": 0.4464,
+            "median_ms": 46.127,
+            "p95_ms": 61.073,
+            "tokens": 1714.7,
+            "bytes": 6074.5
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 20,
+            "top5": 21,
+            "mrr": 0.9683,
+            "median_ms": 36.846,
+            "p95_ms": 43.495,
+            "tokens": 1812.2,
+            "bytes": 5838.6
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 35.555,
+            "p95_ms": 43.097,
+            "tokens": 1775.5,
+            "bytes": 5800.4
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.4799,
+            "median_ms": 54.456,
+            "p95_ms": 67.559,
+            "tokens": 1682.9,
+            "bytes": 5623.4
+          },
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.5059,
+            "median_ms": 51.343,
+            "p95_ms": 61.228,
+            "tokens": 1711.1,
+            "bytes": 5910.4
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 36.049,
+            "p95_ms": 42.044,
+            "tokens": 1864,
+            "bytes": 5508
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 38.732,
+            "p95_ms": 38.776,
+            "tokens": 2110,
+            "bytes": 6203
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 17,
+            "top5": 21,
+            "mrr": 0.8889,
+            "median_ms": 42.84,
+            "p95_ms": 54.865,
+            "tokens": 1675.6,
+            "bytes": 5582.3
+          },
+          {
+            "n": 21,
+            "top1": 16,
+            "top5": 19,
+            "mrr": 0.8175,
+            "median_ms": 40.068,
+            "p95_ms": 51.962,
+            "tokens": 1699.5,
+            "bytes": 5697.8
+          }
+        ]
+      }
+    },
+    "e5-small": {
+      "before": {
+        "n": 130,
+        "top1": 49,
+        "top5": 89,
+        "mrr": 0.5119,
+        "median_ms": 9.66,
+        "p95_ms": 14.486,
+        "tokens": 1713.0,
+        "bytes": 5569.5
+      },
+      "after": {
+        "n": 130,
+        "top1": 56,
+        "top5": 106,
+        "mrr": 0.5935,
+        "median_ms": 9.607,
+        "p95_ms": 14.936,
+        "tokens": 1754.3,
+        "bytes": 5957.9
+      },
+      "change": {
+        "won": 21,
+        "lost": 4,
+        "ci_pp": [
+          6.2,
+          20.0
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 8,
+            "top5": 15,
+            "mrr": 0.2056,
+            "median_ms": 11.783,
+            "p95_ms": 19.142,
+            "tokens": 1668.0,
+            "bytes": 5542.5
+          },
+          {
+            "n": 51,
+            "top1": 16,
+            "top5": 33,
+            "mrr": 0.432,
+            "median_ms": 11.286,
+            "p95_ms": 16.504,
+            "tokens": 1734.6,
+            "bytes": 6122.6
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 7.581,
+            "p95_ms": 10.038,
+            "tokens": 1788.0,
+            "bytes": 5512.5
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 8.241,
+            "p95_ms": 10.274,
+            "tokens": 1757.9,
+            "bytes": 5585.3
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 3,
+            "top5": 29,
+            "mrr": 0.448,
+            "median_ms": 9.593,
+            "p95_ms": 12.22,
+            "tokens": 1722.1,
+            "bytes": 5703.4
+          },
+          {
+            "n": 34,
+            "top1": 4,
+            "top5": 29,
+            "mrr": 0.473,
+            "median_ms": 9.743,
+            "p95_ms": 13.95,
+            "tokens": 1750.4,
+            "bytes": 5981.4
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 7.828,
+            "p95_ms": 8.71,
+            "tokens": 1641.7,
+            "bytes": 4638.7
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 7.487,
+            "p95_ms": 7.915,
+            "tokens": 1840.7,
+            "bytes": 5407.3
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 16,
+            "top5": 21,
+            "mrr": 0.8571,
+            "median_ms": 8.961,
+            "p95_ms": 9.637,
+            "tokens": 1742.5,
+            "bytes": 5608.2
+          },
+          {
+            "n": 21,
+            "top1": 14,
+            "top5": 20,
+            "mrr": 0.7714,
+            "median_ms": 8.946,
+            "p95_ms": 9.685,
+            "tokens": 1792.6,
+            "bytes": 5970.7
+          }
+        ]
+      }
+    },
+    "jina-code": {
+      "before": {
+        "n": 130,
+        "top1": 43,
+        "top5": 77,
+        "mrr": 0.446,
+        "median_ms": 20.214,
+        "p95_ms": 29.882,
+        "tokens": 1584.4,
+        "bytes": 5111.2
+      },
+      "after": {
+        "n": 130,
+        "top1": 57,
+        "top5": 102,
+        "mrr": 0.5913,
+        "median_ms": 14.447,
+        "p95_ms": 19.929,
+        "tokens": 1702.2,
+        "bytes": 5778.1
+      },
+      "change": {
+        "won": 29,
+        "lost": 4,
+        "ci_pp": [
+          11.5,
+          27.7
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 0,
+            "top5": 3,
+            "mrr": 0.0261,
+            "median_ms": 23.864,
+            "p95_ms": 35.33,
+            "tokens": 1459.5,
+            "bytes": 4669.1
+          },
+          {
+            "n": 51,
+            "top1": 15,
+            "top5": 29,
+            "mrr": 0.3987,
+            "median_ms": 16.044,
+            "p95_ms": 25.469,
+            "tokens": 1674.0,
+            "bytes": 5886.2
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 13.655,
+            "p95_ms": 19.081,
+            "tokens": 1755.1,
+            "bytes": 5569.6
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 12.014,
+            "p95_ms": 14.75,
+            "tokens": 1703.4,
+            "bytes": 5565.0
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 29,
+            "mrr": 0.474,
+            "median_ms": 20.523,
+            "p95_ms": 29.882,
+            "tokens": 1589.5,
+            "bytes": 5299.9
+          },
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.5059,
+            "median_ms": 15.529,
+            "p95_ms": 19.817,
+            "tokens": 1738.0,
+            "bytes": 5862.4
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 13.807,
+            "p95_ms": 14.704,
+            "tokens": 1735,
+            "bytes": 5117.7
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 12.998,
+            "p95_ms": 13.276,
+            "tokens": 1978.3,
+            "bytes": 5853.3
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 16,
+            "top5": 21,
+            "mrr": 0.8429,
+            "median_ms": 15.598,
+            "p95_ms": 22.263,
+            "tokens": 1686.9,
+            "bytes": 5420
+          },
+          {
+            "n": 21,
+            "top1": 15,
+            "top5": 19,
+            "mrr": 0.7857,
+            "median_ms": 13.937,
+            "p95_ms": 15.608,
+            "tokens": 1672.4,
+            "bytes": 5581.3
+          }
+        ]
+      }
+    },
+    "jina-code+e5-small": {
+      "before": {
+        "n": 130,
+        "top1": 45,
+        "top5": 88,
+        "mrr": 0.4879,
+        "median_ms": 30.429,
+        "p95_ms": 44.0,
+        "tokens": 1632.5,
+        "bytes": 5292.0
+      },
+      "after": {
+        "n": 130,
+        "top1": 58,
+        "top5": 109,
+        "mrr": 0.6076,
+        "median_ms": 24.379,
+        "p95_ms": 34.422,
+        "tokens": 1716.0,
+        "bytes": 5834.8
+      },
+      "change": {
+        "won": 24,
+        "lost": 3,
+        "ci_pp": [
+          9.2,
+          23.8
+        ]
+      },
+      "by_kind": {
+        "behavior": [
+          {
+            "n": 51,
+            "top1": 1,
+            "top5": 13,
+            "mrr": 0.1134,
+            "median_ms": 36.103,
+            "p95_ms": 53.363,
+            "tokens": 1567.1,
+            "bytes": 5164.4
+          },
+          {
+            "n": 51,
+            "top1": 17,
+            "top5": 35,
+            "mrr": 0.451,
+            "median_ms": 26.999,
+            "p95_ms": 43.098,
+            "tokens": 1702.7,
+            "bytes": 5992.8
+          }
+        ],
+        "definition": [
+          {
+            "n": 21,
+            "top1": 20,
+            "top5": 21,
+            "mrr": 0.9683,
+            "median_ms": 21.688,
+            "p95_ms": 29.134,
+            "tokens": 1747.6,
+            "bytes": 5434.3
+          },
+          {
+            "n": 21,
+            "top1": 19,
+            "top5": 21,
+            "mrr": 0.9444,
+            "median_ms": 19.897,
+            "p95_ms": 26.105,
+            "tokens": 1721.4,
+            "bytes": 5575.0
+          }
+        ],
+        "pair": [
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.4824,
+            "median_ms": 29.708,
+            "p95_ms": 42.017,
+            "tokens": 1603.6,
+            "bytes": 5369.8
+          },
+          {
+            "n": 34,
+            "top1": 5,
+            "top5": 30,
+            "mrr": 0.5059,
+            "median_ms": 25.619,
+            "p95_ms": 34.093,
+            "tokens": 1728.4,
+            "bytes": 5874
+          }
+        ],
+        "test": [
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 21.109,
+            "p95_ms": 24.302,
+            "tokens": 1704,
+            "bytes": 4886.7
+          },
+          {
+            "n": 3,
+            "top1": 3,
+            "top5": 3,
+            "mrr": 1.0,
+            "median_ms": 20.553,
+            "p95_ms": 20.942,
+            "tokens": 1946.7,
+            "bytes": 5705.7
+          }
+        ],
+        "usage": [
+          {
+            "n": 21,
+            "top1": 16,
+            "top5": 21,
+            "mrr": 0.8532,
+            "median_ms": 24.64,
+            "p95_ms": 30.751,
+            "tokens": 1712.6,
+            "bytes": 5391.7
+          },
+          {
+            "n": 21,
+            "top1": 14,
+            "top5": 20,
+            "mrr": 0.7595,
+            "median_ms": 22.232,
+            "p95_ms": 25.061,
+            "tokens": 1690.2,
+            "bytes": 5665.7
+          }
+        ]
+      }
+    }
+  },
+  "unstable": 0,
+  "control": {
+    "fixed": {
+      "seconds": 145.267,
+      "peak_mib_macos": 2430.4,
+      "calls": 67,
+      "max_padded_tokens": 4568,
+      "top1": 45,
+      "top5": 88,
+      "tokens": 1811.1
+    },
+    "adaptive": {
+      "seconds": 123.144,
+      "peak_mib_macos": 1654.9,
+      "calls": 88,
+      "max_padded_tokens": 1527,
+      "top1": 46,
+      "top5": 88,
+      "tokens": 1811.9
+    },
+    "changed_ranks": 11
+  }
+}

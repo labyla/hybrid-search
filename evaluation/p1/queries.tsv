@@ -1,0 +1,100 @@
+behavior	why does base64 decoding reject non ASCII text	base64.py:39
+behavior	где отклоняется недопустимая цифра в шестнадцатеричной строке	base64.py:290
+behavior	how does ascii85 signal overflow	base64.py:414
+behavior	when is a compressed zero group illegal inside an ascii85 tuple	base64.py:418
+behavior	what happens when the CSV dialect detector cannot infer the delimiter	csv.py:256
+behavior	как заполняются недостающие столбцы короткой строки CSV	csv.py:193
+behavior	where does writing a CSV dictionary reject unexpected keys	csv.py:221
+behavior	how is the policy for extra CSV fields validated	csv.py:208
+behavior	где нормализуется регистр имени файла перед сопоставлением с шаблоном	fnmatch.py:34
+behavior	what limits the cache of compiled shell filename patterns	fnmatch.py:38
+behavior	how is a recursive wildcard detected in a byte path	glob.py:272
+behavior	где пропускаются повторные рекурсивные звёздочки в пути	glob.py:480
+behavior	why is a second slash in a network prefix rejected	ipaddress.py:160
+behavior	что происходит при попытке упаковать отрицательный IPv6 адрес	ipaddress.py:153
+behavior	where is a reversed IP address interval refused	ipaddress.py:233
+behavior	why cannot networks be used as endpoints when summarizing address ranges	ipaddress.py:228
+behavior	как предотвращается копирование файла в самого себя	shutil.py:240
+behavior	how is a move into a child of the source directory blocked	shutil.py:864
+behavior	where does ZIP extraction reject a non zip file	shutil.py:1247
+behavior	почему при смене владельца требуется хотя бы группа или пользователь	shutil.py:1415
+behavior	where are invalid archive creation formats rejected	shutil.py:1138
+behavior	why is a mismatched number of weights rejected for a floating point mean	statistics.py:523
+behavior	как обрабатывается пустая выборка при расчёте среднего арифметического	statistics.py:490
+behavior	why is the correlation coefficient undefined with constant input	statistics.py:1356
+behavior	where does normal distribution construction reject negative standard deviation	statistics.py:1517
+behavior	какое ограничение на ширину окна у ядерной оценки плотности	statistics.py:1802
+behavior	where does sample standard deviation require two observations in the shared mean helper	statistics.py:1246
+behavior	в каком порядке читаются переменные окружения для временных каталогов	tempfile.py:164
+behavior	why can a closed spooled temporary file no longer enter a context manager	tempfile.py:741
+behavior	how does truncating a spooled file beyond its memory limit force disk storage	tempfile.py:839
+behavior	where does temporary path type inference reject mixed strings and bytes	tempfile.py:98
+behavior	почему нельзя задать нулевую ширину переноса текста	textwrap.py:253
+behavior	how does shortening collapse whitespace before filling a line	textwrap.py:411
+behavior	where is an oversized truncation placeholder rejected	textwrap.py:260
+behavior	где удаляются пробелы в конце текущей строки при переносе	textwrap.py:306
+behavior	how is a URL port above 65535 handled	urllib/parse.py:184
+behavior	почему адрес IPv4 в квадратных скобках считается ошибкой	urllib/parse.py:467
+behavior	where is the maximum query field count enforced	urllib/parse.py:818
+behavior	how is a malformed field rejected during strict query parsing	urllib/parse.py:825
+behavior	why cannot a character encoding be supplied when quoting bytes	urllib/parse.py:926
+pair	where does standard base64 encoding delegate and what is the encoder implementation	base64.py:96 base64.py:51
+pair	вызов и определение _bytes_from_decode_data в декодере base64	base64.py:83 base64.py:34
+pair	how does the standard base32 encoder choose its alphabet and encode data	base64.py:248 base64.py:166
+pair	find _b32decode usage with the normal alphabet and its definition	base64.py:252 base64.py:201
+pair	how does z85 decoding reuse the base85 decoder	base64.py:526 base64.py:459
+pair	где вызывается _input_type_check в encodebytes и как устроена проверка	base64.py:571 base64.py:552
+pair	how does filename matching delegate after case normalization	fnmatch.py:36 fnmatch.py:64
+pair	where is _compile_pattern called in the filename filter and defined	fnmatch.py:52 fnmatch.py:39
+pair	how do translated filename pattern parts become a single regular expression	fnmatch.py:82 fnmatch.py:157
+pair	где вызывается iglob в glob и как реализован итератор	glob.py:43 glob.py:46
+pair	where does wildcard matching list a directory and how does that helper work	glob.py:136 glob.py:213
+pair	find the _isdir call for a trailing directory separator and its definition	glob.py:148 glob.py:240
+pair	how does directory listing consume the underlying entry iterator	glob.py:214 glob.py:179
+pair	где вызывается _collapse_addresses_internal и как он работает	ipaddress.py:355 ipaddress.py:255
+pair	how does network collapsing identify contiguous address ranges	ipaddress.py:352 ipaddress.py:164
+pair	show summarize_address_range usage in address collapsing and implementation	ipaddress.py:353 ipaddress.py:200
+pair	how does the packed IPv4 property convert an integer into bytes	ipaddress.py:1324 ipaddress.py:120
+pair	как проверяется совпадение исходного и целевого файла при копировании, покажи обе функции	shutil.py:239 shutil.py:206
+pair	find the copymode call from copy and its definition	shutil.py:429 shutil.py:294
+pair	how does the public tree copy delegate to its internal recursive worker	shutil.py:593 shutil.py:484
+pair	вызов и определение _find_unpack_format при распаковке	shutil.py:1354 shutil.py:1307
+pair	how are parent directories created when extracting zip members	shutil.py:1262 shutil.py:1235
+pair	where is _destinsrc used and defined in directory moves	shutil.py:863 shutil.py:880
+pair	how is a precise sum computed for arithmetic mean	statistics.py:488 statistics.py:158
+pair	find _ss usage in sample variance and the helper definition	statistics.py:1149 statistics.py:212
+pair	how does correlation transform its first input into ranks	statistics.py:1343 statistics.py:363
+pair	где используется _normal_dist_inv_cdf и как он реализован	statistics.py:1560 statistics.py:1423
+pair	how does normal distribution fitting compute the sample mean and deviation	statistics.py:1524 statistics.py:1242
+pair	find _sanitize_params caller in mkstemp and its definition	tempfile.py:347 tempfile.py:115
+pair	how does temporary file creation delegate after choosing open flags	tempfile.py:354 tempfile.py:242
+pair	где вызывается _candidate_tempdir_list и как составляется список	tempfile.py:195 tempfile.py:157
+pair	how does a temporary directory context allocate its unique directory	tempfile.py:887 tempfile.py:357
+pair	where is _TemporaryFileCloser constructed and defined	tempfile.py:487 tempfile.py:433
+pair	how does wrap construct its text wrapper and where is that class declared	textwrap.py:383 textwrap.py:17
+pair	find urlsplit usage in urlparse and definition	urllib/parse.py:397 urllib/parse.py:472
+pair	how does splitting a URL validate its authority for Unicode normalization	urllib/parse.py:523 urllib/parse.py:423
+pair	вызов и определение _splitparams при разборе URL	urllib/parse.py:400 urllib/parse.py:406
+pair	how does dictionary query parsing obtain the individual name value pairs	urllib/parse.py:748 urllib/parse.py:759
+pair	find quote_from_bytes caller in quote and implementation	urllib/parse.py:929 urllib/parse.py:953
+pair	how is the cached byte quoter factory used during percent encoding	urllib/parse.py:970 urllib/parse.py:950
+definition	where is urlsafe_b64decode defined	base64.py:121
+definition	реализация a85encode	base64.py:326
+definition	find the median_grouped function	statistics.py:686
+definition	определение harmonic_mean	statistics.py:565
+definition	where is ip_network defined	ipaddress.py:57
+definition	show the NamedTemporaryFile declaration	tempfile.py:538
+definition	где реализован make_archive	shutil.py:1116
+definition	find urlencode implementation	urllib/parse.py:980
+definition	show textwrap indent definition	textwrap.py:470
+definition	где объявлен urldefrag	urllib/parse.py:630
+usage	where is b85encode called by z85encode	base64.py:516
+usage	вызов _85encode из a85encode	base64.py:350
+usage	where does the filename translator use _translate	fnmatch.py:81
+usage	where is _ishidden called by the directory filter	glob.py:137
+usage	где вызывается v6_int_to_packed	ipaddress.py:2053
+usage	where is copystat called by copy2	shutil.py:469
+usage	where is copyfileobj used as the fallback in copyfile	shutil.py:283
+usage	кто вызывает _get_default_tempdir	tempfile.py:305
+usage	where is _sqrtprod called by correlation	statistics.py:1354
+usage	где вызывается _check_bracketed_netloc	urllib/parse.py:518
