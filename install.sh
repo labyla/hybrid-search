@@ -5,7 +5,7 @@ unset CDPATH
 usage() {
     cat <<'HELP'
 Usage: bash install.sh [options]
-  --version VERSION  Published application version (default: 0.1.4)
+  --version VERSION  Published application version (default: 0.2.0)
   --install-dir DIR  Installation directory (default: ~/.local/share/hybridsearch)
   --model-dir DIR    Use an existing host model instead of the shared Docker volume
   --bin-dir DIR      Command directory (default: ~/.local/bin)
@@ -123,7 +123,7 @@ PYTHON
 }
 
 install_hybridsearch() {
-    version=0.1.4
+    version=0.2.0
     install_dir="$HOME/.local/share/hybridsearch"
     bin_dir="$HOME/.local/bin"
     model_dir=
@@ -148,6 +148,7 @@ install_hybridsearch() {
     case "$version" in
         0.1.3) digest=sha256:f623bf2d860d87f54560a4b2790f1ffd05609a6b863b0063fe2d87fc93e59076 ;;
         0.1.4) digest=sha256:950597351112924e924eee2f1277f8649bbf8d99ce36543959c9475675723532 ;;
+        0.2.0) digest=sha256:8d7fc5000e37bfecf7425feb42ae63d5cfb9440a75896773fea387d093164505 ;;
         *) fail "No pinned image for version $version" ;;
     esac
     image="ghcr.io/labyla/hybrid-search@$digest"

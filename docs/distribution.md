@@ -13,10 +13,10 @@ For a custom installation, pass options after `bash -s --`.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/labyla/hybrid-search/main/install.sh |
-  bash -s -- --version 0.1.4 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
+  bash -s -- --version 0.2.0 --install-dir "$HOME/.local/share/hybridsearch" --bin-dir "$HOME/.local/bin"
 ```
 
-The installer pins version 0.1.4 by digest. The Bash command stores the
+The installer pins version 0.2.0 by digest. The Bash command stores the
 image reference and model mount settings. Use `--no-model` for a wrapper
 without a default model mount, or `--help` for all options. Plain BM25 searches
 use an existing index without mounting weights.
@@ -119,7 +119,7 @@ commands below use the published image directly. First prepare the
 [shared model volume](#model-volumes) with the installer.
 
 ```sh
-export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.1.4
+export HS_IMAGE=ghcr.io/labyla/hybrid-search:0.2.0
 export HS_PROJECT_DIR="$(cd /path/to/your/worktree && pwd -P)"
 export HS_PROJECT_ID="$(python3 packaging/docker/project-id.py "$HS_PROJECT_DIR")"
 export HS_MODEL_VOLUME=hybridsearch-model-bge-m3-int8-2b34e84df040034d4b9eabb62383a87c18955822
@@ -296,7 +296,7 @@ compatibility checks. The release workflow requires native receipts.
 
 ## Updates and rollback
 
-For the first upgrade from 0.1.4, use the 0.2.0 release installer with the same
+For the first upgrade from 0.2.0, use the 0.2.0 release installer with the same
 directories and model options, or install the wheel with dependencies in a dedicated venv.
 Starting in 0.2.0, run the following commands separately as needed.
 

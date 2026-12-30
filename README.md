@@ -28,7 +28,7 @@ flowchart LR
 ## Installation
 
 Use Bash on Linux, macOS or Windows via WSL2 with a running Docker engine.
-The installer pulls the pinned HybridSearch 0.1.4 image and prepares one
+The installer pulls the pinned HybridSearch 0.2.0 image and prepares one
 shared Docker volume per BGE-M3 INT8 revision. Docker must support volume
 subpaths. Installation requires no host Python, Compose or sudo.
 
