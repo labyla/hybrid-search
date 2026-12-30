@@ -296,7 +296,7 @@ compatibility checks. The release workflow requires native receipts.
 
 ## Updates and rollback
 
-For the first upgrade from 0.2.0, use the 0.2.0 release installer with the same
+For the first upgrade from 0.1.4, use the 0.2.0 release installer with the same
 directories and model options, or install the wheel with dependencies in a dedicated venv.
 Starting in 0.2.0, run the following commands separately as needed.
 
